@@ -344,6 +344,23 @@
   .help-tel:active { transform: scale(.97); }
   .help-tel:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
 
+  /* ---- shared footer (all tabs) ---- */
+  .contact-foot {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    margin-top: 24px; padding: 0 4px; text-align: center;
+  }
+  .contact-foot-lead { margin: 0; font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .contact-foot-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0 20px; border-radius: 999px;
+    background: var(--card); color: var(--text);
+    font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+    text-decoration: none;
+    transition: transform 120ms ease-out, background-color 140ms ease-out;
+  }
+  .contact-foot-link:active { transform: scale(.97); }
+  .contact-foot-link:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
   /* ---- wide ---- */
   @media (min-width: 860px) {
     .page { max-width: 860px; }
@@ -606,6 +623,11 @@
       </div>
     </section>
   </main>
+
+  <footer class="contact-foot" aria-label="문의 안내">
+    <p class="contact-foot-lead">보험금 청구, 궁금한 점은 편하게 연락 주세요</p>
+    <a class="contact-foot-link" href="tel:01083454487">황정화 지점장 · 010-8345-4487</a>
+  </footer>
 </div>
 
 <script>
