@@ -461,6 +461,47 @@
   .guide-jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .guide-jumps .btn { min-height: 44px; padding: 8px 10px; font-size: 13.5px; white-space: normal; }
 
+  /* ---- tab 5: 코드 (KCD-9 질병코드 조회) ---- */
+  .kcd-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .kcd-input { margin-top: 10px; background: var(--fill); }
+  .kcd-privacy { margin: 8px 2px 0; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+  .kcd-examples { margin: 4px 2px 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .kcd-meta { margin: 8px 2px 0; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+  .kcd-status { margin: 0; padding: 0 4px; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+  .kcd-status:empty { display: none; }
+  .kcd-results { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .kcd-results:empty { display: none; }
+  .kcd-more { margin: 0; padding: 0 4px; font-size: 12.5px; font-weight: 700; color: var(--amber); line-height: 1.5; }
+  .kcd-card { padding: 16px; min-width: 0; }
+  .kcd-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .kcd-badge {
+    display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 8px;
+    background: var(--key); color: var(--on-key);
+    font-size: 15px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; white-space: nowrap;
+  }
+  .kcd-pill {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet);
+    font-size: 11.5px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+  }
+  .kcd-pill.attention { background: rgba(138, 83, 0, .1); color: var(--amber); }
+  .kcd-name { margin: 8px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+  .kcd-en { margin: 2px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .kcd-cover { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
+  .kcd-cover-title { margin: 0; font-size: 12px; font-weight: 800; color: var(--quiet); line-height: 1.4; }
+  .kcd-cover-body { margin: 4px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.5; }
+  .kcd-disc { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(138, 83, 0, .1); color: var(--amber); font-size: 12px; font-weight: 600; line-height: 1.5; }
+  .kcd-cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .kcd-cta .btn { white-space: normal; }
+  .kcd-empty { padding: 14px 16px; min-width: 0; }
+  .kcd-empty-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--amber); line-height: 1.4; }
+  .kcd-empty-list { margin: 8px 0 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.55; }
+  .kcd-empty-list strong { font-weight: 800; }
+  .kcd-credit { margin: 0; padding: 0 4px; font-size: 11.5px; color: var(--quiet); line-height: 1.5; }
+  @media (prefers-color-scheme: dark) {
+    .kcd-pill.attention, .kcd-disc { background: rgba(242, 182, 90, .12); }
+  }
+
   /* ---- wide ---- */
   @media (min-width: 860px) {
     .page { max-width: 860px; }
@@ -489,6 +530,7 @@
     <button type="button" class="tab" role="tab" id="tab-docs" data-tab="docs" aria-selected="true" aria-controls="panel-docs" aria-label="서류 체크">서류</button>
     <button type="button" class="tab" role="tab" id="tab-calc" data-tab="calc" aria-selected="false" aria-controls="panel-calc" tabindex="-1" aria-label="예상 환급액">계산기</button>
     <button type="button" class="tab" role="tab" id="tab-hospital" data-tab="hospital" aria-selected="false" aria-controls="panel-hospital" tabindex="-1" aria-label="병원 찾기">병원</button>
+    <button type="button" class="tab" role="tab" id="tab-kcd" data-tab="kcd" aria-selected="false" aria-controls="panel-kcd" tabindex="-1" aria-label="질병코드 조회">코드</button>
     <button type="button" class="tab" role="tab" id="tab-contact" data-tab="contact" aria-selected="false" aria-controls="panel-contact" tabindex="-1" aria-label="보험사 연결">보험사</button>
   </nav>
 
@@ -833,6 +875,24 @@
       </div>
     </section>
 
+    <!-- ============ TAB 5: 코드 (KCD-9 질병코드 조회) ============ -->
+    <section id="panel-kcd" class="panel" role="tabpanel" aria-labelledby="tab-kcd" hidden>
+      <div class="stack">
+        <section class="card kcd-search" aria-labelledby="kcdTitle">
+          <h2 class="kcd-title" id="kcdTitle">진단서 질병코드 조회 (KCD-9)</h2>
+          <input class="search-input kcd-input" id="kcdSearch" type="text" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="질병코드 또는 병명 (예: I63, I49, M51, 뇌경색)" aria-label="질병코드 또는 병명 검색" aria-describedby="kcdPrivacy">
+          <p class="kcd-privacy" id="kcdPrivacy">입력한 코드·병명은 서버나 기기에 저장되지 않아요.</p>
+          <p class="kcd-examples">예시: I63 · I49 · M51 · C50 · 뇌경색 · 디스크</p>
+          <p class="kcd-meta" id="kcdMeta">건강보험심사평가원 상병마스터 · KCD 제9차 개정</p>
+        </section>
+
+        <p class="kcd-status" id="kcdStatus" role="status" aria-live="polite"></p>
+        <div class="kcd-results" id="kcdResults" aria-live="polite"></div>
+
+        <p class="kcd-credit" id="kcdCredit">출처: 건강보험심사평가원 상병마스터 (KCD 제9차 개정 · 공공저작물 제1유형 · 출처표시)</p>
+      </div>
+    </section>
+
     <!-- ============ TAB 3: 보험사 연결 ============ -->
     <section id="panel-contact" class="panel" role="tabpanel" aria-labelledby="tab-contact" hidden>
       <div class="stack">
@@ -985,10 +1045,11 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.setAttribute('tabindex', on ? '0' : '-1');
     });
-    ['docs', 'calc', 'hospital', 'contact'].forEach(function (n) {
+    ['docs', 'calc', 'hospital', 'kcd', 'contact'].forEach(function (n) {
       $('panel-' + n).hidden = (n !== name);
     });
     if (name === 'hospital') { ensureSilsonMeta(); renderSilson(); }
+    if (name === 'kcd') { ensureKcdMeta(); renderKcd(); }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   $all('.tab').forEach(function (b, idx) {
@@ -1981,6 +2042,309 @@
   });
   $('goDocsFromHosp').addEventListener('click', function () { selectTab('docs'); });
   $('goContactFromHosp').addEventListener('click', function () { selectTab('contact'); });
+
+  /* ---------- tab 5: 코드 (KCD-9 질병코드 조회, no storage read/write) ---------- */
+  var KCD_PRIOR = ['I', 'C', 'D', 'M', 'K', 'J', 'S', 'E', 'G', 'H', 'N'];
+  var KCD_MID = ['A', 'B', 'F', 'L', 'O', 'P', 'Q', 'R', 'T', 'U', 'Z'];
+  var KCD_TAIL = ['V', 'W', 'X', 'Y'];
+  var KCD_ORDER = KCD_PRIOR.concat(KCD_MID, KCD_TAIL);
+  var KCD_CONCURRENCY = 4;
+  var KCD_MAX_CARDS = 20;
+  var KCD_TEL = 'tel:01083454487';
+  var KCD_SMS = 'sms:01083454487';
+  /* 상병마스터 공식 병명에 없는 흔한 통칭 → 공식 병명 */
+  var KCD_ALIAS = { '디스크': '추간판', '허리디스크': '추간판', '목디스크': '추간판', '디스크증': '추간판' };
+  var KCD_GROUPS = [
+    { letter: 'C', lo: 0, hi: 97, label: '암 진단비 · 암 수술비 · 항암치료비 · 실손의료비' },
+    { letter: 'D', lo: 0, hi: 48, label: '제자리암/경계성종양/유사암 · 수술비 · 실손의료비' },
+    { letter: 'I', lo: 20, hi: 25, label: '허혈성심장질환 진단비 · 수술비 · 순환계 통합치료비 · 실손의료비' },
+    { letter: 'I', lo: 44, hi: 49, label: '부정맥/순환계 진단비 · 수술비 · 실손의료비' },
+    { letter: 'I', lo: 60, hi: 69, label: '뇌혈관질환 진단비 · 수술비 · 재활/간병 · 실손의료비' },
+    { letter: 'J', lo: 9, hi: 18, label: '독감·폐렴 항바이러스/입원·통원 실손의료비' },
+    { letter: 'K', lo: 60, hi: 64, label: '치핵/항문질환 수술비 · 실손 급여/비급여 여부 주의' },
+    { letter: 'M', lo: 50, hi: 54, label: '디스크/척추 관련 실손의료비 · 도수치료(비급여) · 수술비' },
+    { letter: 'S', lo: 0, hi: 98, label: '상해 치료비 · 골절/화상 진단비 · 수술비 · 실손의료비' },
+    { letter: 'T', lo: 0, hi: 98, label: '상해 치료비 · 골절/화상 진단비 · 수술비 · 실손의료비' }
+  ];
+  var KCD_GROUP_FALLBACK = '일반 실손의료비 · 질병 입원/통원 · 수술비 특약 확인 안내';
+  var kcd = {
+    meta: null, metaAsked: false, metaFailed: false,
+    cache: {}, norm: {}, pending: {}, failed: {},
+    loading: false, queue: [], active: 0, done: 0, total: 0, failedCount: 0,
+    timer: null
+  };
+
+  function kcdFmtCode(raw) {
+    var c = String(raw || '').toUpperCase();
+    if (/^[A-Z][0-9]{2}[0-9A-Z]+$/.test(c)) return c.slice(0, 3) + '.' + c.slice(3);
+    return c;
+  }
+  function kcdGroup(code) {
+    var c = code.charAt(0);
+    var num = parseInt(code.slice(1, 3), 10);
+    if (!isNaN(num)) {
+      for (var i = 0; i < KCD_GROUPS.length; i++) {
+        var g = KCD_GROUPS[i];
+        if (g.letter === c && num >= g.lo && num <= g.hi) return g.label;
+      }
+    }
+    return KCD_GROUP_FALLBACK;
+  }
+  function kcdNormName(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function kcdOrder() {
+    var letters = (kcd.meta && kcd.meta.letters && kcd.meta.letters.length)
+      ? kcd.meta.letters.map(function (x) { return x.id; }) : null;
+    if (!letters) return KCD_ORDER.slice();
+    var out = [];
+    KCD_ORDER.forEach(function (id) { if (letters.indexOf(id) !== -1) out.push(id); });
+    letters.forEach(function (id) { if (out.indexOf(id) === -1) out.push(id); });
+    return out;
+  }
+  function kcdNorm(id) {
+    if (kcd.norm[id]) return kcd.norm[id];
+    var rows = kcd.cache[id];
+    var out = new Array(rows.length);
+    for (var i = 0; i < rows.length; i++) out[i] = kcdNormName(rows[i][1]);
+    kcd.norm[id] = out;
+    return out;
+  }
+  function loadKcdLetter(id) {
+    if (kcd.cache[id]) return Promise.resolve(kcd.cache[id]);
+    if (kcd.pending[id]) return kcd.pending[id];
+    var p = fetch('./kcd/' + id + '.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error('bad shard');
+        kcd.cache[id] = rows;
+        delete kcd.failed[id];
+        delete kcd.pending[id];
+        return rows;
+      })
+      .catch(function (err) { delete kcd.pending[id]; kcd.failed[id] = true; throw err; });
+    kcd.pending[id] = p;
+    return p;
+  }
+  function ensureKcdMeta() {
+    if (kcd.metaAsked || kcd.meta) return;
+    kcd.metaAsked = true;
+    fetch('./kcd/meta.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('kcd meta ' + r.status); return r.json(); })
+      .then(function (m) {
+        if (!m || typeof m.totalCount !== 'number') return;
+        kcd.meta = m;
+        kcd.metaFailed = false;
+        $('kcdMeta').textContent = '건강보험심사평가원 상병마스터 · KCD 제9차 개정 · 총 ' + fmt(m.totalCount) + '건';
+        renderKcd();
+      })
+      .catch(function () { kcd.metaAsked = false; kcd.metaFailed = true; });
+  }
+  function startKcdAll() {
+    if (kcd.loading) return;
+    var order = kcdOrder();
+    var todo = order.filter(function (id) { return !kcd.cache[id]; });
+    kcd.failedCount = 0;
+    kcd.total = order.length;
+    if (!todo.length) { kcd.done = order.length; return; }
+    kcd.loading = true;
+    kcd.done = order.length - todo.length;
+    kcd.queue = todo;
+    kcd.active = 0;
+    pumpKcd();
+  }
+  function pumpKcd() {
+    while (kcd.active < KCD_CONCURRENCY && kcd.queue.length) {
+      (function (id) {
+        kcd.active++;
+        loadKcdLetter(id).then(function () {
+          kcd.active--;
+          kcd.done++;
+          pumpKcd();
+          kcdScheduleRender(40);
+        }, function () {
+          kcd.active--;
+          kcd.done++;
+          kcd.failedCount++;
+          pumpKcd();
+          kcdScheduleRender(40);
+        });
+      })(kcd.queue.shift());
+    }
+    if (kcd.active === 0 && !kcd.queue.length && kcd.loading) {
+      kcd.loading = false;
+    }
+  }
+  function kcdScheduleRender(delay) {
+    if (kcd.timer) clearTimeout(kcd.timer);
+    kcd.timer = setTimeout(function () { kcd.timer = null; renderKcd(); }, typeof delay === 'number' ? delay : 100);
+  }
+  function kcdCodeHits(qCode) {
+    var rows = kcd.cache[qCode.charAt(0)];
+    if (!rows) return [];
+    var hits = [];
+    for (var i = 0; i < rows.length; i++) {
+      var code = rows[i][0];
+      if (code.indexOf(qCode) === 0) hits.push({ row: rows[i], exact: code === qCode ? 0 : 1 });
+    }
+    hits.sort(function (a, b) {
+      if (a.exact !== b.exact) return a.exact - b.exact;
+      if (a.row[0].length !== b.row[0].length) return a.row[0].length - b.row[0].length;
+      return a.row[0] < b.row[0] ? -1 : (a.row[0] > b.row[0] ? 1 : 0);
+    });
+    return hits;
+  }
+  function kcdNameHits(qk, ids) {
+    var hits = [];
+    for (var l = 0; l < ids.length; l++) {
+      var id = ids[l];
+      var rows = kcd.cache[id];
+      if (!rows) continue;
+      var names = kcdNorm(id);
+      for (var i = 0; i < rows.length; i++) {
+        var nm = names[i];
+        var pos = nm.indexOf(qk);
+        if (pos === -1) continue;
+        hits.push({ row: rows[i], tier: nm === qk ? 0 : (pos === 0 ? 1 : 2), len: nm.length });
+      }
+    }
+    hits.sort(function (a, b) {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      if (a.len !== b.len) return a.len - b.len;
+      if (a.row[0].length !== b.row[0].length) return a.row[0].length - b.row[0].length;
+      return a.row[0] < b.row[0] ? -1 : (a.row[0] > b.row[0] ? 1 : 0);
+    });
+    return hits;
+  }
+  function kcdCardHtml(r) {
+    var code = r[0], kr = r[1], en = r[2], flags = r[3] || 'YYB';
+    var disp = kcdFmtCode(code);
+    var wcd = flags.charAt(0), wocd = flags.charAt(2);
+    var pills = '<span class="kcd-pill">' + (wocd === 'H' ? '한방' : '양방·한방 공통') + '</span>';
+    if (wcd === 'N') {
+      pills += '<span class="kcd-pill attention" title="심평원 완전코드구분 N(불완전 코드) — 아래에 더 자세한 코드가 있어요">상위 분류 코드</span>';
+    } else {
+      pills += '<span class="kcd-pill" title="심평원 완전코드구분 완전코드">완전코드</span>';
+    }
+    var krShort = kr.length > 22 ? kr.slice(0, 20).trim() + '…' : kr;
+    var body = '안녕하세요 지점장님, 진단서 코드 ' + disp + '(' + krShort + ')로 보험금 청구 가능한지 확인 부탁드려요.';
+    var smsHref = KCD_SMS + '?body=' + encodeURIComponent(body);
+    return '<article class="card kcd-card">'
+      + '<div class="kcd-top"><span class="kcd-badge">' + escHtml(disp) + '</span>' + pills + '</div>'
+      + '<h3 class="kcd-name">' + escHtml(kr) + '</h3>'
+      + (en ? '<p class="kcd-en">' + escHtml(en) + '</p>' : '')
+      + '<div class="kcd-cover"><p class="kcd-cover-title">함께 확인해 볼 특약 (일반 참고)</p>'
+      + '<p class="kcd-cover-body">' + escHtml(kcdGroup(code)) + '</p></div>'
+      + '<p class="kcd-disc">⚠ 실제 지급 여부는 가입 시기별 약관 별표·면책·감액기간·부담보에 따라 달라져요. 최종 확인은 가입 증권·약관 기준으로 진행해 주세요.</p>'
+      + '<div class="kcd-cta">'
+      + '<a class="btn primary kcd-cta-btn" href="' + KCD_TEL + '">전화로 무료 확인 · 010-8345-4487</a>'
+      + '<a class="btn secondary kcd-cta-btn" href="' + escHtml(smsHref) + '">이 코드로 문자 문의하기</a>'
+      + '</div></article>';
+  }
+  function kcdResultsHtml(hits) {
+    var shown = hits.slice(0, KCD_MAX_CARDS);
+    var html = '';
+    if (hits.length > shown.length) {
+      html += '<p class="kcd-more">외 ' + fmt(hits.length - shown.length) + '건 — 코드나 병명을 더 구체적으로 적어 주세요</p>';
+    }
+    for (var i = 0; i < shown.length; i++) html += kcdCardHtml(shown[i].row);
+    return html;
+  }
+  function kcdEmptyHtml() {
+    return '<div class="card kcd-empty" role="note">'
+      + '<p class="kcd-empty-title">⚠️ 상병마스터에서 찾지 못했어요</p>'
+      + '<ul class="kcd-empty-list">'
+      + '<li><strong>철자 다시 확인</strong> — 알파벳 <strong>O</strong>와 숫자 <strong>0</strong>, 알파벳 <strong>I</strong>와 숫자 <strong>1</strong>이 바뀌지 않았는지 확인해 보세요.</li>'
+      + '<li><strong>병명으로 찾기</strong> — ‘뇌경색’, ‘추간판’처럼 한글 병명을 2글자 이상 입력해도 찾을 수 있어요.</li>'
+      + '<li><strong>진단서 표기 그대로</strong> — 진단서·소견서에 적힌 코드나 병명을 그대로 옮겨 적어 보세요.</li>'
+      + '</ul><div class="kcd-cta">'
+      + '<a class="btn primary kcd-cta-btn" href="' + KCD_TEL + '">전화로 문의하기 · 010-8345-4487</a>'
+      + '</div></div>';
+  }
+  function renderKcd() {
+    var status = $('kcdStatus');
+    var box = $('kcdResults');
+    var raw = $('kcdSearch').value.trim();
+    if (!raw) {
+      status.textContent = '질병코드(I63, I63.9)나 병명(뇌경색)을 입력하면 상병마스터에서 바로 찾아 드려요.';
+      box.innerHTML = '';
+      return;
+    }
+    var compact = raw.replace(/\s+/g, '');
+    if (/^[A-Za-z][A-Za-z0-9.]*$/.test(compact)) {
+      var qCode = compact.replace(/\./g, '').toUpperCase();
+      var letter = qCode.charAt(0);
+      var rows = kcd.cache[letter];
+      if (!rows) {
+        if (kcd.failed[letter] && !kcd.pending[letter]) {
+          status.textContent = '‘' + letter + '’ 코드 목록을 불러오지 못했어요. 잠시 후 다시 입력해 주세요.';
+          box.innerHTML = '';
+          return;
+        }
+        status.textContent = '코드 목록을 불러오는 중…';
+        box.innerHTML = '';
+        loadKcdLetter(letter).then(function () { kcdScheduleRender(0); }, function () { kcdScheduleRender(0); });
+        return;
+      }
+      var hits = kcdCodeHits(qCode);
+      if (!hits.length) {
+        status.textContent = '‘' + compact.toUpperCase() + '’ · 상병마스터 ' + fmt(rows.length) + '건에서 찾지 못했어요.';
+        box.innerHTML = kcdEmptyHtml();
+        return;
+      }
+      status.textContent = '‘' + compact.toUpperCase() + '’ 검색 결과 ' + fmt(hits.length) + '건';
+      box.innerHTML = kcdResultsHtml(hits);
+      return;
+    }
+    var q = compact.toLowerCase();
+    if (q.length < 2) {
+      status.textContent = '병명은 2글자 이상 입력해 주세요. (예: 뇌경색, 디스크)';
+      box.innerHTML = '';
+      return;
+    }
+    var aliasNote = '';
+    if (KCD_ALIAS[q]) {
+      aliasNote = '‘' + compact + '’는 상병마스터 공식 병명이 ‘' + KCD_ALIAS[q] + '’이라서 ‘' + KCD_ALIAS[q] + '’으로 대신 찾았어요.';
+      q = KCD_ALIAS[q];
+    }
+    var order = kcdOrder();
+    var ids = [];
+    for (var i = 0; i < order.length; i++) if (kcd.cache[order[i]]) ids.push(order[i]);
+    if (!kcd.loading && ids.length < order.length) startKcdAll();
+    var hitsN = kcdNameHits(q, ids);
+    if (kcd.loading) {
+      status.textContent = (aliasNote ? aliasNote + ' ' : '') + '병명 검색 중… (' + kcd.done + '/' + order.length + ')'
+        + (hitsN.length ? ' · 지금까지 ' + fmt(hitsN.length) + '건 찾음' : '');
+      box.innerHTML = hitsN.length ? kcdResultsHtml(hitsN) : '';
+      return;
+    }
+    if (!ids.length) {
+      status.textContent = '상병마스터를 불러오지 못했어요. 잠시 후 다시 입력해 주세요.';
+      box.innerHTML = '';
+      return;
+    }
+    var loadedRows = 0;
+    for (var k = 0; k < ids.length; k++) loadedRows += kcd.cache[ids[k]].length;
+    var partial = kcd.failedCount ? ' (일부 코드군 ' + kcd.failedCount + '개는 불러오지 못했어요)' : '';
+    if (!hitsN.length) {
+      status.textContent = (aliasNote ? aliasNote + ' ' : '') + '‘' + compact + '’ · 상병마스터 ' + fmt(loadedRows) + '건에서 찾지 못했어요.' + partial;
+      box.innerHTML = kcdEmptyHtml();
+      return;
+    }
+    status.textContent = (aliasNote ? aliasNote + ' ' : '') + '‘' + compact + '’ 검색 결과 ' + fmt(hitsN.length) + '건' + partial;
+    box.innerHTML = kcdResultsHtml(hitsN);
+  }
+  $('kcdSearch').addEventListener('input', function () {
+    var el = $('kcdSearch');
+    var v = el.value;
+    if (v && /^[A-Za-z0-9.\s]+$/.test(v)) {
+      var up = v.toUpperCase();
+      if (up !== v) {
+        var pos = el.selectionStart;
+        el.value = up;
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+    kcdScheduleRender(140);
+  });
 
   /* ---------- init (no storage writes here) ---------- */
   renderDocs();
