@@ -611,6 +611,157 @@
     .tools { grid-template-columns: minmax(0, 1fr) 360px; align-items: center; }
     .ins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+
+  /* ================= v4: 고객용 4종 기능 =================
+     놓친 보험금 10 · 세대 전환 · 시효/상령일 · 영수증 사전
+     공통 변수만 사용(공개 웹·미니앱 테마 변수명 차이를 fallback 으로 흡수) */
+  :root {
+    --v4-acc: var(--blue-ink, var(--link, var(--key)));
+    --v4-soft: var(--fill);
+    --v4-hair: var(--chip-line, var(--line));
+    --v4-warn-bg: var(--warn-bg, var(--amber-bg));
+    --v4-warn-line: var(--warn-line, var(--amber-line));
+    --v4-warn-ink: var(--warn-ink, var(--amber));
+    --v4-ok-bg: var(--green-bg, var(--tint, var(--fill)));
+  }
+  .subseg {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: var(--track); border: 1px solid var(--line); min-width: 0;
+  }
+  .subseg-btn {
+    appearance: none; -webkit-appearance: none; border: 0;
+    flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; border-radius: 999px;
+    background: transparent; color: var(--text);
+    font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .subseg-btn:active { transform: scale(.97); }
+  .subseg-btn[aria-pressed="true"] {
+    background: var(--card); color: var(--v4-acc); box-shadow: 0 1px 4px rgba(11, 13, 15, .12); font-weight: 800;
+  }
+  .subseg-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) {
+    .subseg-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); box-shadow: none; }
+  }
+  .subseg.subseg3 .subseg-btn { font-size: 13px; padding: 0 4px; }
+  .sub-lead { margin: 0; padding: 0 4px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---- 놓친 보험금 10 ---- */
+  .miss-card { padding: 14px 16px 8px; }
+  .miss-list { display: flex; flex-direction: column; }
+  .miss-row {
+    appearance: none; -webkit-appearance: none; border: 0; border-top: 1px solid var(--line);
+    display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0;
+    background: transparent; color: var(--text); text-align: left; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .miss-row:first-child { border-top: 0; }
+  .miss-row:active { transform: scale(.99); }
+  .miss-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 10px; }
+  .miss-row .box { margin-top: 1px; }
+  .miss-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .miss-q { font-size: 15px; font-weight: 700; line-height: 1.42; }
+  .miss-no { display: inline-block; min-width: 20px; margin-right: 4px; color: var(--v4-acc); font-weight: 800; }
+  .miss-desc { font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+  .miss-badge {
+    align-self: flex-start; display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px;
+    border-radius: 999px; background: var(--v4-soft); color: var(--v4-acc);
+    font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  }
+  .miss-row[aria-checked="true"] .miss-q { color: var(--v4-acc); }
+  .miss-row[aria-checked="true"] .box { background: var(--key); border-color: var(--key); }
+  .miss-row[aria-checked="true"] .box::after { transform: rotate(45deg) scale(1); }
+  .miss-summary { border-color: var(--v4-hair); }
+  .miss-sum-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .miss-count { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--quiet); }
+  .miss-count b { font-size: 26px; font-weight: 800; color: var(--v4-acc); letter-spacing: 0; }
+  .miss-msg { margin: 8px 0 0; font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .miss-msg.some { color: var(--v4-acc); }
+  .miss-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .miss-actions .btn { white-space: normal; }
+  .miss-note { margin: 8px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .miss-foot { margin: 0; padding: 0 4px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---- 세대 전환 ---- */
+  .gs-card { padding: 16px; }
+  .gs-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0; line-height: 1.35; }
+  .gs-field { margin-top: 16px; }
+  .gs-chips .chip { font-size: 13px; padding: 0 10px; }
+  .gs-result { border-color: var(--v4-hair); }
+  .gs-verdict {
+    display: inline-flex; align-items: center; min-height: 34px; margin-top: 6px; padding: 0 12px;
+    border-radius: 999px; background: var(--v4-soft); color: var(--v4-acc);
+    font-size: 14.5px; font-weight: 800; line-height: 1.3;
+  }
+  .gs-verdict[data-tone="keep"] { background: var(--v4-ok-bg); color: var(--green); }
+  .gs-verdict[data-tone="care"] { background: var(--v4-warn-bg); color: var(--v4-warn-ink); border: 1px solid var(--v4-warn-line); }
+  .gs-sub { margin: 8px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .gs-reasons { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; counter-reset: gsr; }
+  .gs-reasons li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.55; counter-increment: gsr; }
+  .gs-reasons li::before {
+    content: counter(gsr); position: absolute; left: 0; top: 2px; width: 17px; height: 17px;
+    border-radius: 50%; background: var(--v4-soft); color: var(--v4-acc);
+    font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .gs-notice {
+    margin: 12px 0 0; padding: 10px 12px; border-radius: 12px;
+    background: var(--v4-warn-bg); border: 1px solid var(--v4-warn-line); color: var(--v4-warn-ink);
+    font-size: 12.5px; font-weight: 600; line-height: 1.55;
+  }
+  .gs-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .gs-actions .btn { white-space: normal; }
+  .gs-facts-card { padding: 14px 16px; background: var(--v4-soft); border-color: var(--v4-hair); }
+  .gs-facts-title { margin: 0; font-size: 13.5px; font-weight: 800; color: var(--v4-acc); line-height: 1.4; }
+  .gs-facts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+  .gs-facts li { position: relative; padding-left: 11px; font-size: 12.5px; line-height: 1.55; }
+  .gs-facts li::before { content: ''; position: absolute; left: 1px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+  .gs-facts strong { font-weight: 800; }
+  .gs-src { margin: 8px 0 0; font-size: 11.5px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---- 시효 · 상령일 ---- */
+  .age-card { padding: 16px; }
+  .age-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0; line-height: 1.35; }
+  .age-lead { margin: 6px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .age-field { margin-top: 12px; }
+  .age-input { height: 50px; margin-top: 6px; background: var(--v4-soft); border-color: var(--v4-hair); color-scheme: light dark; }
+  .age-result { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .age-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 4px; }
+  .age-date { font-size: 24px; font-weight: 800; letter-spacing: 0; line-height: 1.2; color: var(--v4-acc); }
+  .age-stat {
+    display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px;
+    background: var(--v4-soft); color: var(--v4-acc); font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+  }
+  .age-stat.warn, .age-stat.done { background: var(--v4-warn-bg); color: var(--v4-warn-ink); border: 1px solid var(--v4-warn-line); }
+  .age-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .age-tile { background: var(--v4-soft); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .age-tl { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .age-tv { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: 0; line-height: 1.3; }
+  .age-next-label { display: block; margin-top: 12px; }
+  .age-tip { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--v4-soft); font-size: 13px; font-weight: 600; line-height: 1.55; }
+
+  /* ---- 영수증 사전 ---- */
+  .dict-chips { margin-top: 10px; }
+  .dict-results { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .dict-results:empty { display: none; }
+  .dict-item { padding: 14px 16px; }
+  .dict-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .dict-name { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0; line-height: 1.4; min-width: 0; }
+  .dict-cat {
+    flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px;
+    background: var(--v4-soft); color: var(--v4-acc); font-size: 11px; font-weight: 700; white-space: nowrap; line-height: 1.3;
+  }
+  .dict-desc { margin: 6px 0 0; font-size: 13.5px; line-height: 1.6; }
+  .dict-tip { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--v4-soft); font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+  .dict-tip strong { color: var(--v4-acc); font-weight: 800; }
+  .dict-empty { padding: 14px 16px; min-width: 0; background: var(--v4-warn-bg); border-color: var(--v4-warn-line); }
+  .dict-empty-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--v4-warn-ink); line-height: 1.4; }
+  .dict-empty-text { margin: 6px 0 0; font-size: 13px; line-height: 1.55; }
+  .dict-cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .dict-cta .btn { white-space: normal; }
+  @media (min-width: 860px) {
+    .dict-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
 </style>
 </head>
 <body>
@@ -636,6 +787,11 @@
     <!-- ============ TAB 1: 서류 체크 ============ -->
     <section id="panel-docs" class="panel" role="tabpanel" aria-labelledby="tab-docs">
       <div class="stack">
+        <div class="subseg" id="docsSeg" role="group" aria-label="서류 탭 내용 전환">
+          <button type="button" class="subseg-btn" data-view="check" aria-pressed="true">서류 체크</button>
+          <button type="button" class="subseg-btn" data-view="miss" aria-pressed="false">놓친 보험금 10</button>
+        </div>
+        <div class="stack" id="docsCheckView">
         <div class="field">
           <span class="sec-label" id="procLabel">진료 종류</span>
           <div class="chips" role="group" aria-labelledby="procLabel" id="procChips">
@@ -674,12 +830,46 @@
         </div>
 
         <p class="foot-note">청구 기한은 사고일(진료일)로부터 3년이에요 (상법 제662조). 체크 표시만 저장되고 개인정보는 저장하지 않아요.</p>
+        </div>
+
+        <!-- v4: 놓친 보험금 10 (메모리 상태만 · 저장 없음) -->
+        <div class="stack" id="missView" hidden>
+          <p class="sub-lead">최근 3년 사이 진료 중 놓치기 쉬운 항목 10가지를 골라 봤어요. 해당하는 항목만 눌러 보세요. 고른 내용은 저장되지 않아요.</p>
+
+          <div class="card miss-card">
+            <div class="check-head">
+              <h3 id="missTitle">놓친 보험금 셀프 체크</h3>
+              <span class="check-count" id="missHeadCount">0 / 10</span>
+            </div>
+            <div class="miss-list" id="missList" role="group" aria-labelledby="missTitle"></div>
+          </div>
+
+          <div class="card miss-summary" id="missSummary">
+            <div class="miss-sum-head">
+              <div class="sum-label">선택한 항목</div>
+              <button type="button" class="ghost-btn" id="missReset">초기화</button>
+            </div>
+            <div class="miss-count" id="missCount" role="status" aria-live="polite"><b>0</b> / 10개</div>
+            <p class="miss-msg" id="missMsg">항목을 선택하면 아래 문자 문의에 자동으로 담겨요.</p>
+            <div class="miss-actions">
+              <a class="btn primary" href="tel:01083454487">전화로 무료 확인 · 010-8345-4487</a>
+              <a class="btn secondary" id="missSms" href="sms:01083454487">체크 항목 문자 문의</a>
+            </div>
+            <p class="miss-note">가입 약관과 지급 이력에 따라 확인 결과가 달라질 수 있어요. 진단·처방·지급 여부를 단정하지 않아요.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ============ TAB 2: 예상 환급액 ============ -->
     <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
       <div class="stack">
+        <div class="subseg subseg3" id="calcSeg" role="group" aria-label="계산기 탭 내용 전환">
+          <button type="button" class="subseg-btn" data-view="silson" aria-pressed="true">실손 환급</button>
+          <button type="button" class="subseg-btn" data-view="switch" aria-pressed="false">세대 전환</button>
+          <button type="button" class="subseg-btn" data-view="age" aria-pressed="false">시효 · 상령일</button>
+        </div>
+        <div class="stack" id="calcSilsonView">
         <p class="disclaimer">예상 참고용 · 실제 지급액은 가입 약관·증권 및 보험사 심사 기준이 우선합니다.</p>
 
         <div class="calc-grid">
@@ -819,6 +1009,119 @@
               </div>
 
               <button type="button" class="btn primary" id="goContact">실손24 · 보험사 연결 확인하기</button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- v4: 2027 실손 세대 전환 · 손익 체크 (메모리 상태만 · 저장 없음) -->
+        <div class="stack" id="genSwitchView" hidden>
+          <div class="card gs-card">
+            <h2 class="gs-title" id="gsTitle">2027 실손 세대 전환 · 손익 체크</h2>
+            <p class="age-lead">지금 세대를 유지할 때와 5세대(2026.5.6 출시)로 전환할 때를 간단히 비교해 봐요. 고른 값은 저장되지 않아요.</p>
+
+            <div class="gs-field field">
+              <span class="sec-label" id="gsGenLabel">지금 가입한 실손 세대</span>
+              <div class="chips four gs-chips" role="group" aria-labelledby="gsGenLabel" id="gsGenChips">
+                <button type="button" class="chip" data-gsgen="1" aria-pressed="false">1세대</button>
+                <button type="button" class="chip" data-gsgen="2" aria-pressed="false">2세대</button>
+                <button type="button" class="chip" data-gsgen="3" aria-pressed="false">3세대</button>
+                <button type="button" class="chip" data-gsgen="4" aria-pressed="true">4세대</button>
+              </div>
+            </div>
+
+            <div class="gs-field field">
+              <span class="sec-label" id="gsCostLabel">연간 예상 비급여 병원비</span>
+              <div class="chips gs-chips" role="group" aria-labelledby="gsCostLabel" id="gsCostChips">
+                <button type="button" class="chip" data-gscost="none" aria-pressed="true">거의 없음(0원)</button>
+                <button type="button" class="chip" data-gscost="low" aria-pressed="false">100만 원 미만</button>
+                <button type="button" class="chip" data-gscost="mid" aria-pressed="false">100~150만 원</button>
+                <button type="button" class="chip" data-gscost="high" aria-pressed="false">150~300만 원</button>
+                <button type="button" class="chip" data-gscost="vhigh" aria-pressed="false">300만 원 이상</button>
+              </div>
+            </div>
+
+            <div class="gs-field field">
+              <span class="sec-label" id="gsHistLabel">병력 · 치료 계획</span>
+              <div class="chips two gs-chips" role="group" aria-labelledby="gsHistLabel" id="gsHistChips">
+                <button type="button" class="chip" data-gshist="none" aria-pressed="true">없음</button>
+                <button type="button" class="chip" data-gshist="yes" aria-pressed="false">진행·예정 있음</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card gs-result" id="gsResult">
+            <div class="sum-label">비교 결과</div>
+            <div class="gs-verdict" id="gsVerdict" data-tone="check">전환 검토 가능</div>
+            <p class="gs-sub" id="gsSub"></p>
+            <ul class="gs-reasons" id="gsReasons"></ul>
+            <div class="gs-actions">
+              <a class="btn primary" href="tel:01083454487">전화로 무료 확인 · 010-8345-4487</a>
+              <a class="btn secondary" id="gsSms" href="sms:01083454487">문자로 상담 문의</a>
+            </div>
+            <p class="gs-notice" id="gsNotice">참고용 안내이며, 실제 유불리는 가입 시기·보험료·갱신율·병력에 따라 달라져요. 기존 1·2세대는 해지 후 재가입이 불가하므로 신중히 비교하세요.</p>
+          </div>
+
+          <div class="card gs-facts-card">
+            <h3 class="gs-facts-title">2027년 기준 실손 세대 핵심 요약</h3>
+            <ul class="gs-facts">
+              <li><strong>5세대(2026.5.6~) 급여</strong> — 입원 20% · 통원은 Max(건강보험 본인부담률, 20%, 1·2만 원) 공제</li>
+              <li><strong>5세대 비급여 중증(특약1)</strong> — 연 5천만 원 · 입원 30% · 통원 Max(30%, 3만 원) · 상급·종합병원 입원은 연 자기부담 상한 500만 원</li>
+              <li><strong>5세대 비급여 비중증(특약2)</strong> — 연 1천만 원 · 입원 50%(병·의원 회당 300만 원 한도) · 통원 Max(50%, 5만 원) · 체외충격파·비급여 주사제·미등재 신의료기술 등은 보장 제외</li>
+              <li><strong>도수치료</strong> — 2026.7.1부터 관리급여(급여, 본인부담률 95%, 연 15회·예외 24회)로 전환돼 5세대에서는 급여 통원으로 계산</li>
+              <li><strong>4세대(2021.7~2026.5) 유지 시</strong> — 급여 20% · 비급여 30%, 직전 1년 비급여 보험금 100만 원 이상이면 비급여 보험료 +100/200/300% 할증(100~150 / 150~300 / 300만 원 이상)</li>
+              <li><strong>전환·철회</strong> — 기존 1~4세대는 가입 보험사의 5세대로 별도 심사 없이 전환 가능, 보험금 수령 없으면 6개월 내 철회 가능(보험사·상품별 확인)</li>
+            </ul>
+            <p class="gs-src">출처: 금융위원회 「5세대 실손보험 출시」(2026-05-06), 「4세대 실손의료보험 비급여 보험료 할인·할증」(2024-06-07), 보건복지부 도수치료 관리급여(2026-07-01). 세부 조건은 가입 약관·증권이 우선해요.</p>
+          </div>
+        </div>
+
+        <!-- v4: 3년 소멸시효 · 상령일/보험 나이 계산 (입력값 저장 없음) -->
+        <div class="stack" id="ageCalcView" hidden>
+          <p class="sub-lead">날짜는 기기에 저장되지 않고 화면에서 바로 계산돼요.</p>
+
+          <div class="card age-card">
+            <h2 class="age-title" id="limitTitle">3년 소멸시효 계산</h2>
+            <p class="age-lead">보험금 청구권은 진료일·사고일부터 3년간 행사하지 않으면 소멸해요 (상법 제662조).</p>
+            <div class="field age-field">
+              <label class="sec-label" for="limitDate">진료일 · 사고일</label>
+              <input class="search-input age-input" id="limitDate" type="date" autocomplete="off" aria-describedby="limitHint">
+              <p class="hint" id="limitHint">예: 2025-06-01 → 청구 기한 2028-06-01</p>
+            </div>
+            <div class="age-result" id="limitResult" hidden>
+              <div class="age-big">
+                <span class="age-date" id="limitDeadline">2028-06-01</span>
+                <span class="age-stat" id="limitStat">D-0일 남음</span>
+              </div>
+              <ul class="notes">
+                <li id="limitBase"></li>
+                <li class="warn">계속 치료 중이거나 보험사가 지급을 거절한 경우 등은 기산일·예외가 달라질 수 있어요. 정확한 청구 가능 여부는 보험사·전문가에게 확인해 주세요.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card age-card">
+            <h2 class="age-title" id="ageTitle">상령일 · 보험 나이 계산</h2>
+            <p class="age-lead">보험 나이는 만 나이에 생일 후 6개월이 지나면 1세가 더해지는 기준이에요.</p>
+            <div class="field age-field">
+              <label class="sec-label" for="birthDate">생년월일</label>
+              <input class="search-input age-input" id="birthDate" type="date" autocomplete="off" aria-describedby="ageHint">
+              <p class="hint" id="ageHint">예: 1990-08-31 → 상령일은 매년 2월 말일(윤년은 2월 29일)</p>
+            </div>
+            <div class="age-result" id="ageResult" hidden>
+              <div class="age-tiles">
+                <div class="age-tile"><span class="age-tl">만 나이</span><span class="age-tv" id="ageReal">0세</span></div>
+                <div class="age-tile"><span class="age-tl">보험 나이</span><span class="age-tv" id="ageIns">0세</span></div>
+              </div>
+              <span class="age-tl age-next-label">다음 상령일</span>
+              <div class="age-big">
+                <span class="age-date" id="ageNextDate">2027-02-28</span>
+                <span class="age-stat" id="ageNextStat">D-0일 남음</span>
+              </div>
+              <p class="age-tip">상령일 전에 준비하면 같은 보장도 한 살 어린 기준으로 심사·산정될 수 있어요.</p>
+              <ul class="notes">
+                <li>보험사 화면·약관에 따라 월말 생일의 상령일이 하루 이틀 다를 수 있어요. 청약서에 표시된 나이를 함께 확인해 주세요.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -976,6 +1279,11 @@
     <!-- ============ TAB 5: 코드 (KCD-9 질병코드 조회) ============ -->
     <section id="panel-kcd" class="panel" role="tabpanel" aria-labelledby="tab-kcd" hidden>
       <div class="stack">
+        <div class="subseg" id="kcdSeg" role="group" aria-label="코드 탭 내용 전환">
+          <button type="button" class="subseg-btn" data-view="kcd" aria-pressed="true">질병코드</button>
+          <button type="button" class="subseg-btn" data-view="dict" aria-pressed="false">영수증 사전</button>
+        </div>
+        <div class="stack" id="kcdLookupView">
         <section class="card kcd-search" aria-labelledby="kcdTitle">
           <h2 class="kcd-title" id="kcdTitle">진단서 질병코드 조회 (KCD-9)</h2>
           <input class="search-input kcd-input" id="kcdSearch" type="text" inputmode="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="질병코드 또는 병명 (예: I63, I49, M51, 뇌경색)" aria-label="질병코드 또는 병명 검색" aria-describedby="kcdPrivacy">
@@ -988,6 +1296,34 @@
         <div class="kcd-results" id="kcdResults" aria-live="polite"></div>
 
         <p class="kcd-credit" id="kcdCredit">출처: 건강보험심사평가원 상병마스터 (KCD 제9차 개정 · 공공저작물 제1유형 · 출처표시)</p>
+        </div>
+
+        <!-- v4: 병원 영수증 · 비급여 항목 쉬운 말 사전 (검색어 저장 없음) -->
+        <div class="stack" id="dictView" hidden>
+          <section class="card kcd-search" aria-labelledby="dictTitle">
+            <h2 class="kcd-title" id="dictTitle">병원 영수증 · 비급여 쉬운 말 사전</h2>
+            <input class="search-input kcd-input" id="dictSearch" type="text" inputmode="search" autocomplete="off" placeholder="궁금한 항목 (예: 도수, 공단부담금, 비급여)" aria-label="영수증 용어 검색" aria-describedby="dictPrivacy">
+            <p class="kcd-privacy" id="dictPrivacy">검색어와 선택한 분류는 저장되지 않아요. 영수증 항목·비급여 치료·보험 용어 24개.</p>
+            <div class="chips filter-chips dict-chips" role="group" aria-label="항목 분류" id="dictChips">
+              <button type="button" class="chip" data-cat="all" aria-pressed="true">전체</button>
+              <button type="button" class="chip" data-cat="receipt" aria-pressed="false">영수증 항목</button>
+              <button type="button" class="chip" data-cat="noncovered" aria-pressed="false">비급여 치료</button>
+              <button type="button" class="chip" data-cat="term" aria-pressed="false">보험 용어</button>
+            </div>
+          </section>
+
+          <p class="kcd-status" id="dictStatus" role="status" aria-live="polite"></p>
+          <div class="dict-results" id="dictResults" aria-live="polite"></div>
+          <div class="card dict-empty" id="dictEmpty" hidden>
+            <p class="dict-empty-title">찾는 항목이 없어요</p>
+            <p class="dict-empty-text">다른 검색어(예: 도수, 공단, MRI)로 찾아보시거나, 영수증 항목이 궁금하면 전화·문자로 물어보세요.</p>
+            <div class="dict-cta">
+              <a class="btn primary" href="tel:01083454487">전화로 문의 · 010-8345-4487</a>
+              <a class="btn secondary" id="dictSms" href="sms:01083454487">문자로 문의하기</a>
+            </div>
+          </div>
+          <p class="kcd-credit">일반적인 참고 정보이며, 실제 보장 여부는 가입 시기별 약관·증권과 보험사 심사 기준이 우선합니다.</p>
+        </div>
       </div>
     </section>
 
@@ -2653,6 +2989,555 @@
     }
     kcdScheduleRender(140);
   });
+
+
+  /* ==================================================================
+     v4: 고객용 4종 기능
+       서류 탭 → 놓친 보험금 10
+       계산기 탭 → 세대 전환 · 시효/상령일
+       코드 탭 → 영수증 사전
+     · 새 기능은 localStorage / sessionStorage 를 전혀 쓰지 않습니다(메모리 상태만).
+     ================================================================== */
+
+  /* ---------- 하위 세그먼트 스위치 공통 ---------- */
+  function bindSubSeg(id, setter) {
+    var btns = $all('#' + id + ' .subseg-btn');
+    btns.forEach(function (b, idx) {
+      b.addEventListener('click', function () { setter(b.getAttribute('data-view')); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var next = btns[(idx + (e.key === 'ArrowRight' ? 1 : btns.length - 1)) % btns.length];
+        if (next) { setter(next.getAttribute('data-view')); next.focus(); }
+      });
+    });
+  }
+
+  /* ================= 서류 탭: 서류 체크 ↔ 놓친 보험금 10 ================= */
+  function setDocsView(view) {
+    var isMiss = view === 'miss';
+    $all('#docsSeg .subseg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === (isMiss ? 'miss' : 'check') ? 'true' : 'false');
+    });
+    $('docsCheckView').hidden = isMiss;
+    $('missView').hidden = !isMiss;
+  }
+
+  var MISS_TEL = 'tel:01083454487';
+  var MISS_SMS = 'sms:01083454487';
+  var MISS_ITEMS = [
+    { n: 1, q: '최근 3년 내 수면내시경 중 용종 제거·조직검사를 받았나요?',
+      desc: '검진 중 용종 제거·조직검사는 진료 목적 시술로 볼 수 있어 수술비·진단비 특약을 함께 확인해 볼 수 있어요.',
+      badge: '수술비 · 진단비', kw: '수면내시경 용종제거·조직검사' },
+    { n: 2, q: '최근 3년 내 치과 스케일링·치아치료(임플란트·크라운·레진)를 받았나요?',
+      desc: '치과 스케일링·충치 치료도 통원 실손 청구 대상이 될 수 있어요. 임플란트·크라운·레진은 약관 확인이 필요해요.',
+      badge: '치아 · 통원', kw: '치과 스케일링·치아치료' },
+    { n: 3, q: '도수치료·체외충격파·비급여 주사를 맞고 청구 안 한 영수증이 있나요?',
+      desc: '비급여는 특약과 세대별 자기부담률에 따라 달라요. 4세대는 연간 비급여 사용액이 크면 보험료 할증 대상이 될 수 있어요.',
+      badge: '비급여 실손 · 할증 주의', kw: '도수치료·체외충격파·비급여 주사' },
+    { n: 4, q: '대상포진·독감·응급실 방문 후 잊고 지난 진료가 있나요?',
+      desc: '대상포진·독감 진단비나 응급실 내원 특약이 있는지 영수증 날짜와 진단명으로 확인해 보세요.',
+      badge: '진단비 · 응급실특약', kw: '대상포진·독감·응급실' },
+    { n: 5, q: '백내장·라식 외 안과 치료나 눈 시술을 받았나요?',
+      desc: '백내장 수술, 다초점렌즈 등 비급여가 섞이면 실손 약관과 수술비 특약 보장 여부가 달라질 수 있어요.',
+      badge: '수술비 · 실손 약관', kw: '백내장·안과 치료' },
+    { n: 6, q: '넘어지거나 부딪혀 골절·깁스·화상·봉합 치료를 받았나요?',
+      desc: '상해로 인한 골절·화상·봉합 치료는 골절진단비·화상진단비·상해수술비 특약을 확인해 볼 수 있어요.',
+      badge: '골절/화상/상해수술비', kw: '골절·화상·봉합' },
+    { n: 7, q: 'MRI·CT·초음파 등 정밀검사를 받고 일부만 청구했나요?',
+      desc: '같은 검사라도 급여·비급여 구분에 따라 청구 범위가 달라요. 진료비 세부산정내역서로 빠진 항목을 확인해 보세요.',
+      badge: '검사비 · 입원/통원', kw: 'MRI·CT·초음파 정밀검사' },
+    { n: 8, q: '입원 중 간병인이나 간호·간병통합서비스를 이용했나요?',
+      desc: '간병인 사용일당 특약이 있으면 청구 대상이 될 수 있고, 간호·간병통합서비스는 별도 기준이 있어요.',
+      badge: '간병인 사용일당', kw: '간병인·간호간병통합서비스' },
+    { n: 9, q: '직장 단체보험·배우자/부모님 보험에 중복 가입된 걸 잊은 게 있나요?',
+      desc: '실손은 실제 부담한 비용만큼 여러 보험에 나눠 지급(비례보상)돼요. 겹친 보험이 있으면 함께 알려 주세요.',
+      badge: '비례보상 · 추가 청구', kw: '단체·가족 보험 중복' },
+    { n: 10, q: '병원비 영수증이 남아 있는데 소액이라 그냥 넘긴 건이 있나요?',
+      desc: '청구권은 진료일·사고일부터 3년(상법 제662조)이라 소액이라도 남은 기간이 길 수 있어요.',
+      badge: '3년 소멸시효', kw: '소액 영수증' }
+  ];
+  var missSel = {}; /* {번호: true} — 메모리 상태만 (저장 안 함) */
+
+  function missCount() {
+    var c = 0;
+    for (var i = 0; i < MISS_ITEMS.length; i++) if (missSel[MISS_ITEMS[i].n]) c++;
+    return c;
+  }
+  function missSmsBody() {
+    var picked = MISS_ITEMS.filter(function (it) { return !!missSel[it.n]; });
+    if (!picked.length) return '안녕하세요 지점장님, 놓친 보험금 셀프 체크 관련해 확인 부탁드려요.';
+    var lines = picked.map(function (it) { return '[' + it.n + '] ' + it.kw; });
+    return '안녕하세요 지점장님, 놓친 보험금 셀프 체크에서 ' + picked.length + '개 항목이 해당됐어요.\n'
+      + lines.join('\n') + '\n가입 약관에 따라 청구 가능한지 확인 부탁드려요.';
+  }
+  function renderMissSummary() {
+    var c = missCount();
+    $('missCount').innerHTML = '<b>' + c + '</b> / ' + MISS_ITEMS.length + '개';
+    $('missHeadCount').textContent = c + ' / ' + MISS_ITEMS.length;
+    var msg = $('missMsg');
+    if (c > 0) {
+      msg.textContent = '놓친 보험금이 있을 수 있어요. 가입 약관에 따라 확인해 보세요.';
+      msg.className = 'miss-msg some';
+    } else {
+      msg.textContent = '항목을 선택하면 아래 문자 문의에 자동으로 담겨요.';
+      msg.className = 'miss-msg';
+    }
+    $('missSms').href = MISS_SMS + '?body=' + encodeURIComponent(missSmsBody());
+  }
+  function renderMiss() {
+    var list = $('missList');
+    list.innerHTML = '';
+    MISS_ITEMS.forEach(function (it) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'miss-row';
+      btn.setAttribute('role', 'checkbox');
+      btn.setAttribute('aria-checked', 'false');
+      btn.setAttribute('data-miss', String(it.n));
+      var box = document.createElement('span');
+      box.className = 'box';
+      var body = document.createElement('span');
+      body.className = 'miss-body';
+      var q = document.createElement('span');
+      q.className = 'miss-q';
+      var no = document.createElement('span');
+      no.className = 'miss-no';
+      no.textContent = String(it.n);
+      q.appendChild(no);
+      q.appendChild(document.createTextNode(it.q));
+      var desc = document.createElement('span');
+      desc.className = 'miss-desc';
+      desc.textContent = it.desc;
+      var badge = document.createElement('span');
+      badge.className = 'miss-badge';
+      badge.textContent = it.badge;
+      body.appendChild(q);
+      body.appendChild(desc);
+      body.appendChild(badge);
+      btn.appendChild(box);
+      btn.appendChild(body);
+      btn.addEventListener('click', function () {
+        missSel[it.n] = !missSel[it.n];
+        btn.setAttribute('aria-checked', missSel[it.n] ? 'true' : 'false');
+        renderMissSummary();
+      });
+      list.appendChild(btn);
+    });
+    renderMissSummary();
+  }
+  $('missReset').addEventListener('click', function () {
+    missSel = {};
+    $all('#missList .miss-row').forEach(function (b) { b.setAttribute('aria-checked', 'false'); });
+    renderMissSummary();
+  });
+
+  /* ================= 계산기 탭: 실손 환급 ↔ 세대 전환 ↔ 시효·상령일 ================= */
+  function setCalcView(view) {
+    var v = (view === 'switch' || view === 'age') ? view : 'silson';
+    $all('#calcSeg .subseg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false');
+    });
+    $('calcSilsonView').hidden = v !== 'silson';
+    $('genSwitchView').hidden = v !== 'switch';
+    $('ageCalcView').hidden = v !== 'age';
+  }
+
+  /* ---------- 세대 전환 · 손익 체크 (메모리 상태만) ---------- */
+  var gs = { gen: '4', cost: 'none', hist: 'none' };
+  var GS_COST_LABEL = {
+    none: '거의 없음(0원)', low: '100만 원 미만', mid: '100~150만 원',
+    high: '150~300만 원', vhigh: '300만 원 이상'
+  };
+
+  function gsEvaluate(g) {
+    var gen = g.gen, cost = g.cost, hist = g.hist;
+    var costLabel = GS_COST_LABEL[cost] || GS_COST_LABEL.none;
+    var verdict, tone, sub;
+
+    if (hist === 'yes') {
+      verdict = '전문가 상담 권장'; tone = 'care';
+      sub = '병력·치료 계획이 있으면 전환 전에 심사·보장 제한(부담보·감액) 여부를 먼저 확인하는 게 안전해요.';
+    } else if (gen === '4') {
+      if (cost === 'none' || cost === 'low') {
+        verdict = '전환 검토 가능'; tone = 'check';
+        sub = '비급여 사용이 적다면 비급여 할증 부담이 적어, 보험료가 낮아지는 5세대 전환을 한 번 계산해 볼 수 있어요.';
+      } else {
+        verdict = '전문가 상담 권장'; tone = 'care';
+        sub = '비급여 사용이 연 100만 원 이상이면 지금 세대는 보험료 할증 대상이고, 5세대는 비중증 자기부담이 50%로 올라가요. 두 경우를 함께 비교해 보세요.';
+      }
+    } else if (gen === '3') {
+      if (cost === 'none' || cost === 'low') {
+        verdict = '유지 유리 경향'; tone = 'keep';
+        sub = '지금 세대의 비교적 낮은 자기부담과 3대 비급여 특약을 그대로 두는 쪽이 유리할 수 있어요.';
+      } else {
+        verdict = '전문가 상담 권장'; tone = 'care';
+        sub = '비급여 사용이 많다면 5세대 비중증의 50% 자기부담·보장 제외 항목과 지금 세대의 특약을 직접 견줘 보세요.';
+      }
+    } else {
+      if (cost === 'none' || cost === 'low') {
+        verdict = '유지 유리 경향'; tone = 'keep';
+        sub = '보장이 넓고 자기부담이 낮은 세대라, 비급여 사용이 적다면 유지하는 쪽이 유리할 수 있어요.';
+      } else {
+        verdict = '전문가 상담 권장'; tone = 'care';
+        sub = '비급여 사용이 많으면 5세대에서 자기부담·보장 제외가 늘 수 있고, 해지 후 재가입은 어려워요.';
+      }
+    }
+
+    /* 근거 1: 자기부담금 차이 */
+    var r1;
+    if (gen === '1') r1 = '지금 1세대는 손해보험 0%·생명보험 20% 수준(상품별 차이)이지만, 5세대는 급여 통원 Max(건보 본인부담률, 20%, 1·2만 원), 비급여 중증 30%·비중증 50%를 공제해요.';
+    else if (gen === '2') r1 = '2세대는 급여 10%·비급여 20% 등(가입 시기·상품별 차이)이지만, 5세대는 급여 통원 Max(건보 본인부담률, 20%, 1·2만 원), 비급여 중증 30%·비중증 50%를 공제해요.';
+    else if (gen === '3') r1 = '3세대는 급여 10~20%·비급여 20%(3대 비급여 특약 30%)이지만, 5세대는 급여 통원 Max(건보 본인부담률, 20%, 1·2만 원), 비급여 중증 30%·비중증 50%를 공제해요.';
+    else r1 = '4세대는 급여 20%·비급여 30%이지만, 5세대는 급여 통원 Max(건보 본인부담률, 20%, 1·2만 원), 비급여 중증 30%·비중증 50%로 바뀌어요.';
+    if (cost === 'none') r1 += ' 비급여를 거의 쓰지 않는다면 이 차이는 크지 않을 수 있어요.';
+    else if (cost === 'low') r1 += ' 연 비급여 100만 원 미만이면 50% 자기부담의 부담은 크지 않을 수 있어요.';
+    else r1 += ' 연 비급여 ' + costLabel + ' 사용을 가정하면 자기부담 차이가 커지니 직접 계산해 보세요.';
+    if (cost !== 'none') r1 += ' 도수치료를 자주 받는다면 2026.7.1 관리급여 전환 후 5세대에서는 급여 통원 공제(건보 본인부담률 반영)로 돌려받는 금액이 줄 수 있어요.';
+
+    /* 근거 2: 4세대 비급여 할증 위험 */
+    var r2;
+    if (gen === '4') {
+      r2 = '직전 1년 비급여 보험금이 100만 원 이상이면 비급여 보험료가 100~150만 원 +100%, 150~300만 원 +200%, 300만 원 이상 +300% 할증돼요(100만 원 미만은 유지, 0원이면 할인).';
+      if (cost === 'mid' || cost === 'high' || cost === 'vhigh') r2 += ' 지금 예상 구간(' + costLabel + ')이면 이 할증을 꼭 확인하세요.';
+    } else {
+      r2 = '지금 세대(1~3세대)는 4세대 비급여 할증 대상이 아니지만, 5세대로 전환하면 비중증(특약2) 이용량에 따라 보험료가 할인·할증돼요(100만 원 이상 +100~300%, 중증 특약1은 제외).';
+      if (cost === 'mid' || cost === 'high' || cost === 'vhigh') r2 += ' 예상 구간이 ' + costLabel + '이라 전환 후 할증 가능성을 확인해야 해요.';
+    }
+
+    /* 근거 3: 병력·지급이력 · 재가입 유의점 */
+    var r3 = '';
+    if (hist === 'yes') r3 += '병력·치료 계획이 있으면 전환 시 부담보·감액·보장 제한 여부를 먼저 확인하세요. ';
+    if (gen === '1' || gen === '2') {
+      r3 += '1·2세대는 해지·전환 후 재가입이 어려워요. 5세대 전환은 별도 심사 없이 가능하고 보험금 수령 없으면 6개월 내 철회할 수 있지만, 보장 확대·재전환은 심사가 붙을 수 있어요.';
+    } else {
+      r3 += '5세대 전환은 별도 심사 없이 가능하지만 보장을 넓히거나 다시 전환할 때는 심사가 붙을 수 있어요. 보험금 수령 전 6개월 내 철회 조건과 재가입 주기(5년)도 함께 확인하세요.';
+    }
+
+    return { verdict: verdict, tone: tone, sub: sub, reasons: [r1, r2, r3] };
+  }
+
+  function renderGenSwitch() {
+    setPressed('gsGenChips', 'data-gsgen', gs.gen);
+    setPressed('gsCostChips', 'data-gscost', gs.cost);
+    setPressed('gsHistChips', 'data-gshist', gs.hist);
+    var r = gsEvaluate(gs);
+    var v = $('gsVerdict');
+    v.textContent = r.verdict;
+    v.setAttribute('data-tone', r.tone);
+    $('gsSub').textContent = r.sub;
+    var ul = $('gsReasons');
+    ul.innerHTML = '';
+    r.reasons.forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    var body = '안녕하세요 지점장님, 실손 세대 전환을 비교해 주세요. 현재 ' + gs.gen + '세대 · 연 비급여 '
+      + GS_COST_LABEL[gs.cost] + ' · 병력·치료계획 ' + (gs.hist === 'yes' ? '있음' : '없음') + '.';
+    $('gsSms').href = 'sms:01083454487?body=' + encodeURIComponent(body);
+  }
+
+  $all('#gsGenChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () { gs.gen = c.getAttribute('data-gsgen'); renderGenSwitch(); });
+  });
+  $all('#gsCostChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () { gs.cost = c.getAttribute('data-gscost'); renderGenSwitch(); });
+  });
+  $all('#gsHistChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () { gs.hist = c.getAttribute('data-gshist'); renderGenSwitch(); });
+  });
+
+  /* ---------- 시효 · 상령일 계산 (입력값 저장 없음) ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymdStr(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function daysInMonth(y, m) {
+    if (m === 2) return ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 29 : 28;
+    return [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+  function parseYmd(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
+    if (!m) return null;
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
+    return { y: y, m: mo, d: d };
+  }
+  function todaySeoul() {
+    try {
+      var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+      var parts = fmt.formatToParts(new Date());
+      var o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      var dt = { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
+      if (dt.y && dt.m && dt.d) return dt;
+    } catch (e) {}
+    var now = new Date();
+    return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+  }
+  function dayNum(dt) { return Math.round(Date.UTC(dt.y, dt.m - 1, dt.d) / 86400000); }
+  function diffDays(from, to) { return dayNum(to) - dayNum(from); }
+  function addMonthsClamped(dt, months) {
+    var total = (dt.y * 12 + (dt.m - 1)) + months;
+    var y = Math.floor(total / 12);
+    var m = (total % 12) + 1;
+    var d = Math.min(dt.d, daysInMonth(y, m));
+    return { y: y, m: m, d: d };
+  }
+  function addYearsClamped(dt, years) {
+    var y = dt.y + years;
+    var d = Math.min(dt.d, daysInMonth(y, dt.m));
+    return { y: y, m: dt.m, d: d };
+  }
+
+  function renderLimit() {
+    var box = $('limitResult');
+    var src = parseYmd($('limitDate').value);
+    if (!src) { box.hidden = true; return; }
+    var today = todaySeoul();
+    var deadline = addYearsClamped(src, 3);
+    var left = diffDays(today, deadline);
+    $('limitDeadline').textContent = ymdStr(deadline.y, deadline.m, deadline.d);
+    var stat = $('limitStat');
+    if (left > 0) {
+      stat.textContent = 'D-' + left + '일 남음';
+      stat.className = 'age-stat';
+    } else if (left === 0) {
+      stat.textContent = '오늘 마감';
+      stat.className = 'age-stat warn';
+    } else {
+      stat.textContent = '3년 경과(' + (-left) + '일)';
+      stat.className = 'age-stat done';
+    }
+    $('limitBase').textContent = '진료일(사고일) ' + ymdStr(src.y, src.m, src.d) + ' 기준 → 청구 기한 '
+      + ymdStr(deadline.y, deadline.m, deadline.d) + ' (오늘 ' + ymdStr(today.y, today.m, today.d) + ', Asia/Seoul)';
+    box.hidden = false;
+  }
+
+  /* 상령일 = 생일 + 6개월. 그 달에 같은 날이 없으면 말일(예: 8/31 → 2월 말일, 윤년은 2/29). */
+  function insuranceAgeInfo(birth, today) {
+    var man = today.y - birth.y;
+    if (today.m < birth.m || (today.m === birth.m && today.d < birth.d)) man--;
+    var mm = birth.m + 6;
+    var sm = ((mm - 1) % 12) + 1;
+    var next = null, prev = null;
+    for (var y = today.y - 1; y <= today.y + 1; y++) {
+      var sang = { y: y, m: sm, d: Math.min(birth.d, daysInMonth(y, sm)) };
+      var d = diffDays(today, sang);
+      if (d >= 0 && !next) next = { dt: sang, d: d };
+      if (d <= 0 && (!prev || d > prev.d)) prev = { dt: sang, d: d };
+    }
+    return {
+      man: man,
+      ins: prev ? man + 1 : man,
+      next: next ? next.dt : null,
+      daysLeft: next ? next.d : null
+    };
+  }
+
+  function renderAge() {
+    var box = $('ageResult');
+    var birth = parseYmd($('birthDate').value);
+    if (!birth) { box.hidden = true; return; }
+    var today = todaySeoul();
+    if (dayNum(birth) > dayNum(today)) { box.hidden = true; return; }
+    var info = insuranceAgeInfo(birth, today);
+    $('ageReal').textContent = info.man + '세';
+    $('ageIns').textContent = info.ins + '세';
+    if (info.next) {
+      $('ageNextDate').textContent = ymdStr(info.next.y, info.next.m, info.next.d);
+      var st = $('ageNextStat');
+      if (info.daysLeft > 0) {
+        st.textContent = 'D-' + info.daysLeft + '일 남음';
+        st.className = 'age-stat';
+      } else {
+        st.textContent = '오늘 상령일';
+        st.className = 'age-stat warn';
+      }
+    }
+    box.hidden = false;
+  }
+
+  $('limitDate').addEventListener('input', renderLimit);
+  $('limitDate').addEventListener('change', renderLimit);
+  $('birthDate').addEventListener('input', renderAge);
+  $('birthDate').addEventListener('change', renderAge);
+
+  /* ================= 코드 탭: 질병코드 ↔ 영수증 사전 ================= */
+  function setKcdView(view) {
+    var isDict = view === 'dict';
+    $all('#kcdSeg .subseg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === (isDict ? 'dict' : 'kcd') ? 'true' : 'false');
+    });
+    $('kcdLookupView').hidden = isDict;
+    $('dictView').hidden = !isDict;
+  }
+
+  var DICT_CAT = { receipt: '영수증 항목', noncovered: '비급여 치료', term: '보험 용어' };
+  var DICT_ITEMS = [
+    /* ---- 영수증 항목 (10) ---- */
+    { name: '급여(본인부담금)', cat: 'receipt',
+      desc: '건강보험이 적용되는 진료 중 환자가 내는 몫이에요. 보통 의원 외래 30%(병원 규모가 클수록 40~60%), 입원 20% 수준이에요.',
+      tip: "영수증 '급여' 칸의 '본인부담금'을 확인하세요. 공단부담금은 빼고 이 본인부담금이 실손 청구 대상이 돼요.",
+      kw: '급여 본인부담금 본인부담 환자부담' },
+    { name: '공단부담금', cat: 'receipt',
+      desc: '건강보험공단이 대신 부담하는 금액이에요. 환자가 낸 돈이 아니어서 실손보험으로 청구할 수 없어요.',
+      tip: "영수증의 '보험자부담금'이 공단부담금이에요. 급여 합계에서 공단부담금을 뺀 본인부담금만 청구해요.",
+      kw: '공단부담금 보험자부담금 공단' },
+    { name: '비급여', cat: 'receipt',
+      desc: '건강보험이 적용되지 않아 환자가 100% 내는 진료비예요. 도수치료·비급여 주사·상급병실 차액·미용 등이 여기에 들어가요.',
+      tip: '세대·특약에 따라 보상 여부가 달라요. 진료비 세부산정내역서로 항목별 금액을 확인하세요.',
+      kw: '비급여 비급여진료' },
+    { name: '전액본인부담(100/100)', cat: 'receipt',
+      desc: '급여 항목이지만 공단 부담 없이 환자가 전액을 내는 항목이에요. 진료비 계산서의 급여 칸 안에 따로 표시돼요.',
+      tip: '비급여와 칸이 달라요. 2026년 5월 개정 5세대 표준약관은 전액본인부담을 급여 보상에서 빼고 일부본인부담만 계산해요. 이전 세대는 약관 확인이 필요해요.',
+      kw: '전액본인부담 100/100 전액 본인부담' },
+    { name: '선별급여', cat: 'receipt',
+      desc: '건강보험이 예비적으로 인정하는 급여예요. 본인부담률이 항목별로 30·50(60)·80·90·95%로 일반 급여보다 높아요.',
+      tip: '비급여가 아니라 급여라서 실손에서는 급여 자기부담률로 계산해요. 본인부담상한제 합산에서는 빠져요.',
+      kw: '선별급여 예비급여' },
+    { name: '진료비 세부산정내역서', cat: 'receipt',
+      desc: '어떤 검사·처치·약에 얼마를 냈는지 항목별로 적힌 내역서예요. 급여와 비급여를 구분하는 핵심 서류예요.',
+      tip: '원무과·무인발급기에서 받으세요. 영수증만 내면 항목 구분이 안 돼 보완 요청이 나올 수 있어요.',
+      kw: '세부산정내역서 세부내역서 진료비 세부산정내역' },
+    { name: '처방전 · 약제비 영수증', cat: 'receipt',
+      desc: '처방전은 진단명·질병코드를 확인하는 서류이고, 약제비 영수증은 약국에서 낸 조제료 등 약값 영수증이에요.',
+      tip: '병원과 약국은 따로 청구해요. 약국은 실손24 미연계가 흔하니 약제비 영수증·처방전을 꼭 챙기세요.',
+      kw: '처방전 약제비 영수증 약국 조제' },
+    { name: '입퇴원확인서', cat: 'receipt',
+      desc: '입원·퇴원 날짜와 진단명(질병코드)이 적힌 확인서예요. 실손 입원 청구에 필요해요.',
+      tip: '실손24 전자 전송 대상이 아니라 사진 첨부가 필요해요. 입원 기간이 약관의 입원 기준에 맞는지도 확인하세요.',
+      kw: '입퇴원확인서 입원확인서 입원치료확인서' },
+    { name: '진단서', cat: 'receipt',
+      desc: '의사가 질병명과 치료 내용을 증명하는 서류예요. 진단비·수술비·후유장해 같은 정액 담보 청구에 필요해요.',
+      tip: '질병코드(KCD)가 적혀 있어야 특약 해당 여부를 확인하기 쉬워요. 발급 수수료가 붙을 수 있어요.',
+      kw: '진단서' },
+    { name: '수술확인서', cat: 'receipt',
+      desc: '수술명·수술일·마취 방법 등 수술 사실을 확인하는 서류예요. 수술비 특약을 청구할 때 필요해요.',
+      tip: '수술명이 약관의 수술분류표에 있는지, 같은 수술을 중복 청구하지 않는지 확인해요.',
+      kw: '수술확인서 수술' },
+    /* ---- 비급여 치료 (7) ---- */
+    { name: '도수치료', cat: 'noncovered',
+      desc: '손으로 관절·근육을 움직여 치료하는 물리치료예요. 2026년 7월 1일부터 관리급여(급여, 본인부담률 95%)로 바뀌었어요.',
+      tip: '기본 물리치료를 먼저 받은 뒤 질환 치료 목적이면 연 15회(주 2회)·예외 24회까지 급여 인정. 5세대는 급여 통원 공제(건보 본인부담률 반영)로 돌려받는 금액이 크게 줄 수 있어요.',
+      kw: '도수치료 물리치료 근골격계 관리급여' },
+    { name: '체외충격파', cat: 'noncovered',
+      desc: '충격파를 통증 부위에 쏘아 치료하는 비급여 시술이에요. 3세대는 특약, 4세대는 비급여 30% 자기부담이에요.',
+      tip: '2026년 7월부터 실손 인정 질환과 횟수 기준이 강화됐어요(연 최대 12회, 부위별 6회). 5세대 비중증(특약2)에서는 보장 제외예요.',
+      kw: '체외충격파 ESWT 충격파' },
+    { name: '비급여 주사(영양·신데렐라 등)', cat: 'noncovered',
+      desc: '건강보험이 적용되지 않는 주사제예요. 영양제, 신데렐라 주사, 증식치료 주사 등이 여기에 들어가요.',
+      tip: '3세대는 주사료 특약(연 250만 원·50회), 4세대는 비급여 30% 자기부담이에요. 5세대 비중증(특약2)에서는 보장 제외예요.',
+      kw: '비급여 주사 영양제 신데렐라 증식치료 주사제' },
+    { name: '수면내시경 용종제거', cat: 'noncovered',
+      desc: '수면(진정) 내시경 비용과 검진 중 용종 제거·조직검사 비용이에요. 수면 비용은 원칙적으로 보상 제외예요.',
+      tip: '검진 목적 수면비(진정내시경 환자관리료)는 보상 제외가 원칙이고, 용종 제거는 치료 목적 시술로 볼 수 있어 조직검사결과지·진료확인서를 챙겨 확인해 보세요.',
+      kw: '수면내시경 용종 제거 조직검사 진정내시경' },
+    { name: 'MRI · CT · 초음파', cat: 'noncovered',
+      desc: '정밀 영상검사예요. 건강보험이 적용되면 급여, 아니면 비급여로 영수증에 찍혀요. 같은 검사라도 적용 여부에 따라 달라요.',
+      tip: '비급여 MRI는 세대별 3대 비급여 특약(연간 한도·자기부담 30%)에 해당할 수 있어요. 급여인지 비급여인지 영수증에서 먼저 확인하세요.',
+      kw: 'MRI CT 초음파 영상검사 자기공명' },
+    { name: '백내장 · 다초점렌즈', cat: 'noncovered',
+      desc: '백내장 수술 때 드는 비용이에요. 다초점·난시교정 렌즈 등은 비급여인 경우가 많아요.',
+      tip: '수술비 특약과 실손 약관의 면책·감액기간·부담보를 확인하세요. 같은 날 퇴원하는 시술은 통원 한도로 계산될 수 있어요.',
+      kw: '백내장 다초점 렌즈 난시 안과 수술' },
+    { name: '상급병실료 차액', cat: 'noncovered',
+      desc: '1인실 등 상급병상을 쓰면서 기준 병실료 외에 추가로 내는 비급여 비용이에요.',
+      tip: '2세대 이후 표준약관은 비급여 병실료의 50%, 1일 평균 10만 원 한도로 계산해요. 4·5세대는 비급여 특약에 가입해야 보상돼요.',
+      kw: '상급병실료 차액 1인실 병실료 상급병실' },
+    /* ---- 보험 용어 (7) ---- */
+    { name: 'EDI 코드(수가코드)', cat: 'term',
+      desc: '건강보험 진료비를 청구·심사할 때 쓰는 항목별 코드예요. 진찰료·검사료·처치료 등 어떤 진료였는지 보여줘요.',
+      tip: '세부산정내역서의 코드로 시행한 처치를 확인할 수 있어요. 비급여 항목은 EDI 수가코드가 없는 경우가 많아요.',
+      kw: 'EDI 코드 수가코드 코드' },
+    { name: 'KCD 코드(질병코드)', cat: 'term',
+      desc: '질병을 분류하는 한국 표준 질병코드예요(예: I63.9 뇌경색). 진단비·수술비 특약 해당 여부를 볼 때 기준이 돼요.',
+      tip: "진단서·처방전에 적힌 코드를 그대로 확인해요. '코드' 탭의 질병코드 조회에서 병명으로도 찾아볼 수 있어요.",
+      kw: 'KCD 질병코드 상병코드 코드' },
+    { name: '본인부담상한제', cat: 'term',
+      desc: '1년간 낸 건강보험 본인부담금이 소득별 상한을 넘으면 건강보험공단이 초과분을 돌려주는 제도예요.',
+      tip: '실손과 별개 제도이고, 비급여·선별급여·전액본인부담은 합산에서 빠져요. 병원 청구 시 적용되거나 해마다 사후 환급돼요.',
+      kw: '본인부담상한제 상한제 환급' },
+    { name: '산정특례', cat: 'term',
+      desc: '암, 뇌혈관·심장질환, 희귀난치질환 등 중증질환으로 등록하면 건강보험 본인부담을 크게 낮춰 주는 제도예요.',
+      tip: '5세대 비급여 중증(특약1)은 산정특례 대상 질환 치료에서 적용돼요. 등록 여부가 중증·비중증 구분의 기준이 돼요.',
+      kw: '산정특례 중증 특례 암 뇌혈관 심장' },
+    { name: '비례보상', cat: 'term',
+      desc: '같은 손해를 보장하는 보험이 여러 개면 실제 부담한 치료비를 넘지 않도록 비율로 나눠 지급하는 원칙이에요.',
+      tip: '실손은 실제 비용만큼만 보상돼요. 직장 단체보험·배우자 보험 등과 겹치면 보험사에 함께 알려야 해요.',
+      kw: '비례보상 중복 중복보험' },
+    { name: '면책기간 · 감액기간', cat: 'term',
+      desc: '면책기간은 계약 후 정해진 기간 동안 보장하지 않는 기간, 감액기간은 보장금액을 줄여 지급하는 기간이에요.',
+      tip: '질병 면책은 90일·180일인 상품이 있고 4·5세대는 면책기간이 없는 경우가 많아요. 가입 시점과 진단 시점을 증권에서 확인하세요.',
+      kw: '면책기간 감액기간 면책 감액' },
+    { name: '부담보', cat: 'term',
+      desc: '체질이나 병력 때문에 특정 질병·부위를 일정 기간 또는 영구히 보장하지 않는 조건으로 가입하는 것이에요.',
+      tip: '가입 증권·청약서에 부담보 특약이 있는지, 부담보 기간이 지났는지 함께 확인하세요.',
+      kw: '부담보 할증 특별약관' }
+  ];
+  var dictCat = 'all';
+
+  function dictNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function dictCard(it) {
+    var art = document.createElement('article');
+    art.className = 'card dict-item';
+    art.setAttribute('data-cat', it.cat);
+    art.innerHTML = '<div class="dict-head"><h3 class="dict-name">' + escHtml(it.name) + '</h3>'
+      + '<span class="dict-cat">' + escHtml(DICT_CAT[it.cat]) + '</span></div>'
+      + '<p class="dict-desc">' + escHtml(it.desc) + '</p>'
+      + '<p class="dict-tip"><strong>실손·청구 팁</strong> ' + escHtml(it.tip) + '</p>';
+    return art;
+  }
+  function renderDict() {
+    var raw = $('dictSearch').value.trim();
+    var q = dictNorm(raw);
+    var scored = [];
+    DICT_ITEMS.forEach(function (it, idx) {
+      if (dictCat !== 'all' && it.cat !== dictCat) return;
+      if (!q) { scored.push({ it: it, score: 0, idx: idx }); return; }
+      var nameN = dictNorm(it.name);
+      var kwN = dictNorm(it.kw);
+      var bodyN = dictNorm(it.desc + ' ' + it.tip);
+      var sc = -1;
+      if (nameN.indexOf(q) !== -1) sc = 0;
+      else if (kwN.indexOf(q) !== -1) sc = 1;
+      else if (bodyN.indexOf(q) !== -1) sc = 2;
+      if (sc >= 0) scored.push({ it: it, score: sc, idx: idx });
+    });
+    scored.sort(function (a, b) { return a.score - b.score || a.idx - b.idx; });
+    var box = $('dictResults');
+    box.innerHTML = '';
+    scored.forEach(function (s) { box.appendChild(dictCard(s.it)); });
+    $('dictEmpty').hidden = scored.length !== 0;
+    var st = $('dictStatus');
+    if (!raw && dictCat === 'all') {
+      st.textContent = '총 ' + DICT_ITEMS.length + '개 항목 · 궁금한 말을 입력하면 바로 찾아 드려요.';
+    } else {
+      st.textContent = (raw ? '‘' + raw + '’ ' : '') + '검색 결과 ' + scored.length + '개'
+        + (dictCat !== 'all' ? ' · ' + DICT_CAT[dictCat] : '');
+    }
+  }
+  $all('#dictChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      dictCat = c.getAttribute('data-cat');
+      $all('#dictChips .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      renderDict();
+    });
+  });
+  $('dictSearch').addEventListener('input', renderDict);
+  $('dictSms').href = 'sms:01083454487?body=' + encodeURIComponent('안녕하세요 지점장님, 영수증 항목이 궁금해서 문의드려요.');
+
+  /* ---------- v4 초기화 (저장 쓰기 없음) ---------- */
+  bindSubSeg('docsSeg', setDocsView);
+  bindSubSeg('calcSeg', setCalcView);
+  bindSubSeg('kcdSeg', setKcdView);
+  setDocsView('check');
+  setCalcView('silson');
+  setKcdView('kcd');
+  renderMiss();
+  renderGenSwitch();
+  renderLimit();
+  renderAge();
+  renderDict();
 
   /* ---------- init (no storage writes here) ---------- */
   renderDocs();
