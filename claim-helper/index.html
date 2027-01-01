@@ -340,6 +340,40 @@
   .ins-app-links { display: flex; gap: 6px; }
   .ins-app-links .act-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 13px; }
 
+  /* ---- tab 3: 보험금 청구 / 가상계좌 전환 ---- */
+  .seg {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    padding: 4px; border-radius: 999px; background: var(--card);
+  }
+  .seg-btn {
+    appearance: none; -webkit-appearance: none; border: 0;
+    min-height: 44px; min-width: 0; padding: 0 8px; border-radius: 999px;
+    background: transparent; color: var(--text);
+    font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .seg-btn:active { transform: scale(.97); }
+  .seg-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .seg-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .va-safe { padding: 14px 16px; }
+  .va-safe-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+  .va-safe-list { margin: 8px 0 0; padding-left: 16px; display: grid; gap: 5px; font-size: 13px; line-height: 1.55; }
+  .va-safe-list li::marker { color: var(--amber); }
+  .va-safe-list strong { font-weight: 800; }
+  .va-safe-note { margin: 8px 0 0; font-size: 12px; font-style: italic; color: var(--quiet); line-height: 1.5; }
+  .va-list-title { margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+
+  .va-card { padding: 12px 16px 12px; }
+  .va-row { align-items: flex-start; min-height: 0; padding: 5px 0 3px; }
+  .va-row .ins-label { padding-top: 2px; }
+  .va-v { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .va-main { font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .va-main.va-ars { font-size: 16px; font-weight: 800; letter-spacing: .01em; }
+  .va-main.muted { font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .va-sub { font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+
   .help-card { padding: 14px 16px; }
   .help-text { margin: 0; font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.7; }
   .help-tel {
@@ -896,35 +930,59 @@
     <!-- ============ TAB 3: 보험사 연결 ============ -->
     <section id="panel-contact" class="panel" role="tabpanel" aria-labelledby="tab-contact" hidden>
       <div class="stack">
-        <section class="card silson" aria-labelledby="silsonTitle">
-          <h2 id="silsonTitle">실손24 공식 전자 청구</h2>
-          <p class="silson-lead">2024-10-25 이후 진료는 연계 병원에서 서류 사진 없이 전자 전송할 수 있어요.</p>
-          <div class="silson-actions">
-            <a class="btn primary" href="https://www.silson24.or.kr/claim/web/" target="_blank" rel="noopener">실손24 전자 청구</a>
-            <a class="btn secondary" href="tel:18113000">1811-3000 전화</a>
-          </div>
-          <ul class="facts">
-            <li>2024-10-25 이후 진료 · 본인인증 필수</li>
-            <li>2026-11-18 금융위 기준 병원·의원·약국 54.2% 연계</li>
-            <li>네이버·토스에서도 연계 병원 청구 가능</li>
-            <li>미연계 병원이나 과거 진료는 아래 보험사 공식 앱/팩스로 접수</li>
-          </ul>
-        </section>
-
-        <div class="tools">
-          <input class="search-input" id="insSearch" type="text" inputmode="search" autocomplete="off" placeholder="보험사 이름 검색" aria-label="보험사 이름 검색">
-          <div class="chips filter-chips" role="group" aria-label="보험사 분류" id="filterChips">
-            <button type="button" class="chip" data-filter="all" aria-pressed="true">전체 (14)</button>
-            <button type="button" class="chip" data-filter="life" aria-pressed="false">생명 (4)</button>
-            <button type="button" class="chip" data-filter="nonlife" aria-pressed="false">손해 (10)</button>
-          </div>
+        <div class="seg" id="contactMode" role="group" aria-label="보험사 탭 내용 전환">
+          <button type="button" class="seg-btn" id="segClaim" data-mode="claim" aria-pressed="true">보험금 청구</button>
+          <button type="button" class="seg-btn" id="segVa" data-mode="va" aria-pressed="false">가상계좌</button>
         </div>
-        <p class="search-status" id="searchStatus" hidden></p>
 
-        <div class="ins-grid" id="insList"></div>
-        <p class="empty-result" id="emptyResult" hidden>검색 결과가 없어요. 보험사 이름을 다시 확인해 주세요.</p>
+        <div class="stack" id="claimMode">
+          <section class="card silson" aria-labelledby="silsonTitle">
+            <h2 id="silsonTitle">실손24 공식 전자 청구</h2>
+            <p class="silson-lead">2024-10-25 이후 진료는 연계 병원에서 서류 사진 없이 전자 전송할 수 있어요.</p>
+            <div class="silson-actions">
+              <a class="btn primary" href="https://www.silson24.or.kr/claim/web/" target="_blank" rel="noopener">실손24 전자 청구</a>
+              <a class="btn secondary" href="tel:18113000">1811-3000 전화</a>
+            </div>
+            <ul class="facts">
+              <li>2024-10-25 이후 진료 · 본인인증 필수</li>
+              <li>2026-11-18 금융위 기준 병원·의원·약국 54.2% 연계</li>
+              <li>네이버·토스에서도 연계 병원 청구 가능</li>
+              <li>미연계 병원이나 과거 진료는 아래 보험사 공식 앱/팩스로 접수</li>
+            </ul>
+          </section>
 
-        <p class="foot-note">기준: 2026-12-31 · 팩스 번호·ARS는 보험사 사정에 따라 변동될 수 있으며 최종 기준은 각 보험사 공식 안내가 우선합니다.</p>
+          <div class="tools">
+            <input class="search-input" id="insSearch" type="text" inputmode="search" autocomplete="off" placeholder="보험사 이름 검색" aria-label="보험사 이름 검색">
+            <div class="chips filter-chips" role="group" aria-label="보험사 분류" id="filterChips">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">전체 (14)</button>
+              <button type="button" class="chip" data-filter="life" aria-pressed="false">생명 (4)</button>
+              <button type="button" class="chip" data-filter="nonlife" aria-pressed="false">손해 (10)</button>
+            </div>
+          </div>
+          <p class="search-status" id="searchStatus" hidden></p>
+
+          <div class="ins-grid" id="insList"></div>
+          <p class="empty-result" id="emptyResult" hidden>검색 결과가 없어요. 보험사 이름을 다시 확인해 주세요.</p>
+
+          <p class="foot-note">기준: 2026-12-31 · 팩스 번호·ARS는 보험사 사정에 따라 변동될 수 있으며 최종 기준은 각 보험사 공식 안내가 우선합니다.</p>
+        </div>
+
+        <div class="stack" id="vaMode" hidden>
+          <section class="card va-safe" aria-labelledby="vaSafeTitle">
+            <h2 class="va-safe-title" id="vaSafeTitle"><span class="dot dot-amber" aria-hidden="true"></span>가상계좌 셀프 발급 · 꼭 확인하세요</h2>
+            <ul class="va-safe-list">
+              <li>금감원 <strong>실제 입금자 확인제도</strong>에 따라 <strong>계약자 본인 명의 계좌</strong>에서만 입금 가능해요 (타인 입금·대납 금지).</li>
+              <li>본인인증이 필요해 <strong>비밀번호·1회용 인증을 대신 받아 발급하는 것은 불가</strong>해요 (전자금융거래법·보험업법).</li>
+              <li>은행 점검 시간(23:30~00:30 등)에는 이용이 제한될 수 있고, <strong>자동이체 할인 등은 미적용</strong>돼요.</li>
+            </ul>
+            <p class="va-safe-note">ARS 단축번호는 보험사 개편에 따라 달라질 수 있으니 음성 안내를 함께 확인해 주세요.</p>
+          </section>
+
+          <h2 class="va-list-title">보험사별 가상계좌 발급 안내 (14곳)</h2>
+          <div class="ins-grid" id="vaList"></div>
+
+          <p class="foot-note">기준: 2026-12-31 · ARS 단축번호·가상계좌 발급 시간은 보험사 사정에 따라 달라질 수 있으며 최종 기준은 각 보험사 공식 안내가 우선합니다.</p>
+        </div>
 
         <section class="card help-card" aria-label="문의 안내">
           <p class="help-text">진행이 막히실 때는 가입하신 보험사 대표 고객센터 또는 실손24 콜센터(<a class="help-tel" href="tel:18113000">1811-3000</a>)로 문의해 주세요.</p>
@@ -996,20 +1054,20 @@
 
   /* ---------- data: insurers ---------- */
   var INSURERS = [
-    { type: 'life', name: '삼성생명', tel: '1588-3114', fax: '1577-4118', route: '모니모 · 실손24 · 홈페이지', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성금융 통합앱' },
-    { type: 'life', name: 'NH농협생명', tel: '1544-4000', fax: '02-6971-6040', appName: 'NH농협생명', android: 'https://play.google.com/store/apps/details?id=com.nhlife.customer.mobile', ios: 'https://apps.apple.com/kr/app/id731207448' },
-    { type: 'life', name: '신한라이프', tel: '1588-5580', fax: null, appName: '신한 SOL라이프', android: 'https://play.google.com/store/apps/details?id=com.AFSSHLife', ios: 'https://apps.apple.com/kr/app/id431560955' },
-    { type: 'life', name: '미래에셋생명', tel: '1588-0220', fax: null, appName: 'M-LIFE', android: 'https://play.google.com/store/apps/details?id=com.mMiraeAssetLife', ios: 'https://apps.apple.com/kr/app/id689949261' },
-    { type: 'nonlife', name: '삼성화재', tel: '1588-5114', fax: '0505-162-0872', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성화재 앱 통합' },
-    { type: 'nonlife', name: '현대해상', tel: '1588-5656', fax: '0507-774-6060', appName: '현대해상', android: 'https://play.google.com/store/apps/details?id=m.hi.co.kr', ios: 'https://apps.apple.com/kr/app/id1614585856' },
-    { type: 'nonlife', name: 'KB손해보험', tel: '1544-0114', fax: '0505-136-6500', appName: 'KB손해보험', android: 'https://play.google.com/store/apps/details?id=com.kbins.kbinsure', ios: 'https://apps.apple.com/kr/app/id1445130863' },
-    { type: 'nonlife', name: 'DB손해보험', tel: '1588-0100', fax: '0505-181-4862', appName: 'DB손해보험', android: 'https://play.google.com/store/apps/details?id=com.idongbusmart', ios: 'https://apps.apple.com/kr/app/id430297602' },
-    { type: 'nonlife', name: '메리츠화재', tel: '1566-7711', fax: '0505-021-3400', appName: '메리츠화재', android: 'https://play.google.com/store/apps/details?id=com.kr.meritzfire', ios: 'https://apps.apple.com/kr/app/id886095123' },
-    { type: 'nonlife', name: '한화손해보험', tel: '1566-8000', fax: '0502-779-1004', appName: '한화손보', android: 'https://play.google.com/store/apps/details?id=com.hanwha.hima', ios: 'https://apps.apple.com/kr/app/id959889713' },
-    { type: 'nonlife', name: '롯데손해보험', tel: '1588-3344', fax: '0507-333-9999', appName: '앨리스 (ALICE)', android: 'https://play.google.com/store/apps/details?id=com.let.pluto', ios: 'https://apps.apple.com/kr/app/id1637580745' },
-    { type: 'nonlife', name: '흥국화재', tel: '1688-1688', fax: '0504-800-0700', appName: '흥국화재', android: 'https://play.google.com/store/apps/details?id=kr.co.hkfire.cyber', ios: 'https://apps.apple.com/kr/app/id1039745756' },
-    { type: 'nonlife', name: 'NH농협손해보험', tel: '1644-9000', fax: '0505-060-7000', appName: 'NH농협손해보험', android: 'https://play.google.com/store/apps/details?id=ni.mh.android.launcher', ios: 'https://apps.apple.com/kr/app/id833430023' },
-    { type: 'nonlife', name: '하나손해보험', tel: '1566-3000', fax: '0504-3764-0765', appName: '원큐손보', android: 'https://play.google.com/store/apps/details?id=educar.hybrid.android', ios: 'https://apps.apple.com/kr/app/id610264615' }
+    { type: 'life', name: '삼성생명', tel: '1588-3114', fax: '1577-4118', route: '모니모 · 실손24 · 홈페이지', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성금융 통합앱', va: { ars: '0 → 2', arsNote: '평일 09:00~18:00', web: '모니모/홈페이지', webNote: '08:00~23:30 · 23:00 이전 발급 · 일부 계약 22:00 제한 · 할인 미적용' } },
+    { type: 'life', name: 'NH농협생명', tel: '1544-4000', fax: '02-6971-6040', appName: 'NH농협생명', android: 'https://play.google.com/store/apps/details?id=com.nhlife.customer.mobile', ios: 'https://apps.apple.com/kr/app/id731207448', va: { ars: '365일 07:00~23:30', arsNote: 'ARS 처리', web: '앱/웹 가상계좌 발급/조회', webNote: '매일 00:00~23:30 · 반환계좌 등록 필수 · 일 200만/월 500만 한도' } },
+    { type: 'life', name: '신한라이프', tel: '1588-5580', fax: null, appName: '신한 SOL라이프', android: 'https://play.google.com/store/apps/details?id=com.AFSSHLife', ios: 'https://apps.apple.com/kr/app/id431560955', va: { ars: '2 → 1', arsNote: '00:30~23:50 · 상담사 0 → 2 (평일 09:00~20:00)', web: '앱/사이버창구' } },
+    { type: 'life', name: '미래에셋생명', tel: '1588-0220', fax: null, appName: 'M-LIFE', android: 'https://play.google.com/store/apps/details?id=com.mMiraeAssetLife', ios: 'https://apps.apple.com/kr/app/id689949261', va: { ars: '2번', arsNote: '가상계좌 발급 · 상담 평일 09:00~18:00', web: 'M-LIFE 앱' } },
+    { type: 'nonlife', name: '삼성화재', tel: '1588-5114', fax: '0505-162-0872', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성화재 앱 통합', va: { ars: '4 → 2', arsNote: '디지털 ARS', web: '모니모/홈페이지' } },
+    { type: 'nonlife', name: '현대해상', tel: '1588-5656', fax: '0507-774-6060', appName: '현대해상', android: 'https://play.google.com/store/apps/details?id=m.hi.co.kr', ios: 'https://apps.apple.com/kr/app/id1614585856', va: { ars: '5 → 1', arsNote: '보이는 ARS · 24시간', web: '앱/홈페이지' } },
+    { type: 'nonlife', name: 'KB손해보험', tel: '1544-0114', fax: '0505-136-6500', appName: 'KB손해보험', android: 'https://play.google.com/store/apps/details?id=com.kbins.kbinsure', ios: 'https://apps.apple.com/kr/app/id1445130863', va: { ars: '4 → 1 → 1', arsNote: '보험료 납입 · 셀프서비스 5 → 4 가상계좌 문자안내', web: '앱/홈페이지 장기보험료납입', webNote: '은행 점검 23:30~00:30 제한 · 최종 납입월 2개월 경과 시 웹 제한' } },
+    { type: 'nonlife', name: 'DB손해보험', tel: '1588-0100', fax: '0505-181-4862', appName: 'DB손해보험', android: 'https://play.google.com/store/apps/details?id=com.idongbusmart', ios: 'https://apps.apple.com/kr/app/id430297602', va: { ars: null, web: '가상계좌 자동발급 신청', webNote: '앱/홈페이지 · 신청일 ±3일 내 동일 계좌 자동 발송 · 말일 유효' } },
+    { type: 'nonlife', name: '메리츠화재', tel: '1566-7711', fax: '0505-021-3400', appName: '메리츠화재', android: 'https://play.google.com/store/apps/details?id=com.kr.meritzfire', ios: 'https://apps.apple.com/kr/app/id886095123', va: { ars: '3 → 2', arsNote: '보험료 납입', web: '앱/홈페이지 보험료 납입' } },
+    { type: 'nonlife', name: '한화손해보험', tel: '1566-8000', fax: '0502-779-1004', appName: '한화손보', android: 'https://play.google.com/store/apps/details?id=com.hanwha.hima', ios: 'https://apps.apple.com/kr/app/id959889713', va: { ars: '4 → 3', arsNote: '가상계좌 발급/조회 · 평일 상담 09:00~18:00 · 변동 가능', web: '한화손보 앱' } },
+    { type: 'nonlife', name: '롯데손해보험', tel: '1588-3344', fax: '0507-333-9999', appName: '앨리스 (ALICE)', android: 'https://play.google.com/store/apps/details?id=com.let.pluto', ios: 'https://apps.apple.com/kr/app/id1637580745', va: { ars: '5 → 3', arsNote: '장기 보험료납입 · 약관대출 이자/상환 가상계좌 3 → 3/4', web: '앨리스(ALICE) 앱' } },
+    { type: 'nonlife', name: '흥국화재', tel: '1688-1688', fax: '0504-800-0700', appName: '흥국화재', android: 'https://play.google.com/store/apps/details?id=kr.co.hkfire.cyber', ios: 'https://apps.apple.com/kr/app/id1039745756', va: { ars: null, web: '홈페이지/모바일 1회성 가상계좌 발급', webNote: '24시간 365일' } },
+    { type: 'nonlife', name: 'NH농협손해보험', tel: '1644-9000', fax: '0505-060-7000', appName: 'NH농협손해보험', android: 'https://play.google.com/store/apps/details?id=ni.mh.android.launcher', ios: 'https://apps.apple.com/kr/app/id833430023', va: { ars: '1 → 2', arsNote: '보험료 납입이체 · 보이는 ARS 1번 / 음성 ARS 2번 선택 후', web: '앱/홈페이지 보험료 납입' } },
+    { type: 'nonlife', name: '하나손해보험', tel: '1566-3000', fax: '0504-3764-0765', appName: '원큐손보', android: 'https://play.google.com/store/apps/details?id=educar.hybrid.android', ios: 'https://apps.apple.com/kr/app/id610264615', va: { ars: null, web: '원큐손보 앱 보험료 납입' } }
   ];
 
   /* ---------- state ---------- */
@@ -1542,6 +1600,169 @@
     });
   }
 
+  /* ---------- tab 3: 가상계좌 셀프 발급 cards + 보험금 청구/가상계좌 전환 ---------- */
+  function renderVaCards() {
+    var list = $('vaList');
+    if (!list) return;
+    list.innerHTML = '';
+    INSURERS.forEach(function (ins) {
+      var va = ins.va || {};
+      var card = document.createElement('article');
+      card.className = 'card insurer va-card';
+      card.setAttribute('data-type', ins.type);
+      card.setAttribute('data-name', ins.name);
+
+      var top = document.createElement('div');
+      top.className = 'ins-top';
+      var h = document.createElement('h3');
+      h.className = 'ins-name';
+      h.textContent = ins.name;
+      var ty = document.createElement('span');
+      ty.className = 'ins-type';
+      ty.textContent = ins.type === 'life' ? '생명' : '손해';
+      top.appendChild(h);
+      top.appendChild(ty);
+      card.appendChild(top);
+
+      /* 대표 고객센터 + 전화 + 복사 */
+      var l1 = document.createElement('div');
+      l1.className = 'ins-line';
+      var lab1 = document.createElement('span');
+      lab1.className = 'ins-label';
+      lab1.textContent = '고객센터';
+      var num1 = document.createElement('span');
+      num1.className = 'ins-num';
+      num1.textContent = ins.tel;
+      var a = document.createElement('a');
+      a.className = 'act-btn';
+      a.href = 'tel:' + ins.tel.replace(/[^0-9]/g, '');
+      a.setAttribute('aria-label', ins.name + ' 고객센터 ' + ins.tel + ' 전화');
+      a.textContent = '전화';
+      var cp = document.createElement('button');
+      cp.type = 'button';
+      cp.className = 'act-btn';
+      cp.setAttribute('data-copy', ins.tel);
+      cp.setAttribute('data-name', ins.name);
+      cp.setAttribute('data-copy-label', '복사');
+      cp.setAttribute('data-copy-kind', '고객센터');
+      cp.setAttribute('aria-label', ins.name + ' 고객센터 ' + ins.tel + ' 복사');
+      cp.textContent = '복사';
+      l1.appendChild(lab1);
+      l1.appendChild(num1);
+      l1.appendChild(a);
+      l1.appendChild(cp);
+      card.appendChild(l1);
+
+      /* ARS 경로 */
+      var r1 = document.createElement('div');
+      r1.className = 'ins-line va-row';
+      var k1 = document.createElement('span');
+      k1.className = 'ins-label';
+      k1.textContent = 'ARS';
+      var v1 = document.createElement('div');
+      v1.className = 'va-v';
+      var m1 = document.createElement('span');
+      m1.className = 'va-main' + (va.ars ? ' va-ars' : ' muted');
+      m1.textContent = va.ars || '대표번호 음성 안내';
+      v1.appendChild(m1);
+      if (va.arsNote) {
+        var s1 = document.createElement('span');
+        s1.className = 'va-sub';
+        s1.textContent = va.arsNote;
+        v1.appendChild(s1);
+      }
+      r1.appendChild(k1);
+      r1.appendChild(v1);
+      card.appendChild(r1);
+
+      /* 앱·홈페이지 발급 경로 */
+      var r2 = document.createElement('div');
+      r2.className = 'ins-line va-row';
+      var k2 = document.createElement('span');
+      k2.className = 'ins-label';
+      k2.textContent = '발급 경로';
+      var v2 = document.createElement('div');
+      v2.className = 'va-v';
+      var m2 = document.createElement('span');
+      m2.className = 'va-main';
+      m2.textContent = va.web || '';
+      v2.appendChild(m2);
+      if (va.webNote) {
+        var s2 = document.createElement('span');
+        s2.className = 'va-sub';
+        s2.textContent = va.webNote;
+        v2.appendChild(s2);
+      }
+      r2.appendChild(k2);
+      r2.appendChild(v2);
+      card.appendChild(r2);
+
+      /* 공식 앱 (청구 카드와 동일한 검증 링크) */
+      var la = document.createElement('div');
+      la.className = 'ins-line app';
+      var laba = document.createElement('span');
+      laba.className = 'ins-label';
+      laba.textContent = '공식 앱';
+      var appBox = document.createElement('div');
+      appBox.className = 'ins-app';
+      var appHead = document.createElement('div');
+      appHead.className = 'ins-app-head';
+      var appNm = document.createElement('span');
+      appNm.className = 'ins-app-name';
+      appNm.textContent = ins.appName;
+      appHead.appendChild(appNm);
+      if (ins.appNote) {
+        var appNote = document.createElement('span');
+        appNote.className = 'ins-app-note';
+        appNote.textContent = ins.appNote;
+        appHead.appendChild(appNote);
+      }
+      appBox.appendChild(appHead);
+      var appLinks = document.createElement('div');
+      appLinks.className = 'ins-app-links';
+      [
+        { key: 'android', label: '안드로이드', store: 'Google Play' },
+        { key: 'ios', label: '아이폰', store: 'App Store' }
+      ].forEach(function (store) {
+        var link = document.createElement('a');
+        link.className = 'act-btn app-link';
+        link.href = ins[store.key];
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.setAttribute('data-store', store.key);
+        link.setAttribute('aria-label', ins.name + ' ' + ins.appName + ' ' + store.label + ' 앱 (' + store.store + ')');
+        link.textContent = store.label;
+        appLinks.appendChild(link);
+      });
+      appBox.appendChild(appLinks);
+      la.appendChild(laba);
+      la.appendChild(appBox);
+      card.appendChild(la);
+
+      list.appendChild(card);
+    });
+  }
+
+  /* 보험금 청구 ↔ 가상계좌 전환 (기본: 보험금 청구, 저장 없음) */
+  function setContactMode(mode) {
+    var isVa = mode === 'va';
+    $all('#contactMode .seg-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === (isVa ? 'va' : 'claim') ? 'true' : 'false');
+    });
+    $('claimMode').hidden = isVa;
+    $('vaMode').hidden = !isVa;
+  }
+  var segBtns = $all('#contactMode .seg-btn');
+  segBtns.forEach(function (b, idx) {
+    b.addEventListener('click', function () { setContactMode(b.getAttribute('data-mode')); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var next = segBtns[(idx + (e.key === 'ArrowRight' ? 1 : segBtns.length - 1)) % segBtns.length];
+      if (next) { setContactMode(next.getAttribute('data-mode')); next.focus(); }
+    });
+  });
+
   function legacyCopy(text) {
     try {
       var ta = document.createElement('textarea');
@@ -1588,38 +1809,42 @@
     }
   }
 
-  $('insList').addEventListener('click', function (e) {
+  function handleCopyClick(e) {
     var btn = e.target && e.target.closest ? e.target.closest('button[data-copy]') : null;
     if (!btn) return;
     var text = btn.getAttribute('data-copy');
     var name = btn.getAttribute('data-name') || '';
+    var label = btn.getAttribute('data-copy-label') || '팩스 복사';
+    var kind = btn.getAttribute('data-copy-kind') || '청구 팩스';
     copyText(text).then(function (ok) {
       if (btn._timer) clearTimeout(btn._timer);
       if (ok) {
         btn.textContent = '복사됨';
         btn.classList.add('copied');
         btn.classList.remove('long');
-        $('copyStatus').textContent = name + ' 청구 팩스 ' + text + ' 복사됨';
+        $('copyStatus').textContent = name + ' ' + kind + ' ' + text + ' 복사됨';
         btn._timer = setTimeout(function () {
-          btn.textContent = '팩스 복사';
+          btn.textContent = label;
           btn.classList.remove('copied');
           btn._timer = null;
         }, 1800);
       } else {
-        /* no clipboard here: select the fax number so it can be long-pressed and copied by hand */
+        /* no clipboard here: select the number so it can be long-pressed and copied by hand */
         var selected = selectNumberText(btn);
         btn.textContent = selected ? '길게 눌러 복사' : '복사 실패';
         btn.classList.remove('copied');
         if (selected) btn.classList.add('long');
-        $('copyStatus').textContent = '팩스 번호 ' + text + '를 길게 눌러 복사해 주세요';
+        $('copyStatus').textContent = kind + ' 번호 ' + text + '를 길게 눌러 복사해 주세요';
         btn._timer = setTimeout(function () {
-          btn.textContent = '팩스 복사';
+          btn.textContent = label;
           btn.classList.remove('long');
           btn._timer = null;
         }, 2600);
       }
     });
-  });
+  }
+  $('insList').addEventListener('click', handleCopyClick);
+  $('vaList').addEventListener('click', handleCopyClick);
 
   function applyInsurerFilter() {
     var raw = $('insSearch').value.trim();
@@ -2351,6 +2576,8 @@
   renderCalcControls();
   updateCalc();
   renderInsurers();
+  renderVaCards();
+  setContactMode('claim');
   applyInsurerFilter();
   updateHospLinks();
   selectTab('docs');
