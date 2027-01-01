@@ -425,18 +425,7 @@
   .hosp-select:focus-visible { outline: 2px solid var(--key); outline-offset: 0; }
   .hosp-quick { display: flex; flex-wrap: wrap; gap: 6px; }
   .hosp-quick .chip, .hosp-type-row .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13px; }
-  .hosp-live-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
-  .hosp-status { flex: 1 1 180px; min-width: 0; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
-  .hosp-all-btn {
-    appearance: none; -webkit-appearance: none; border: 0;
-    flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 999px;
-    background: var(--fill); color: var(--text);
-    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
-  }
-  .hosp-all-btn:active { transform: scale(.97); }
-  .hosp-all-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
-  .hosp-all-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .hosp-status { min-width: 0; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
   .hosp-results { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .hosp-results:empty { display: none; }
   .hosp-more { margin: 0; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--amber); line-height: 1.5; }
@@ -786,15 +775,15 @@
 
         <section class="card hosp-tool" aria-labelledby="hospToolTitle">
           <label class="sec-label" id="hospToolTitle" for="hospSearch">실손24 참여 병원·약국 검색 도우미</label>
-          <input class="search-input hosp-input" id="hospSearch" type="text" inputmode="search" autocomplete="off" placeholder="병원·약국 이름 또는 동네 (예: 광교중앙역 내과, ○○병원)" aria-describedby="hospPrivacy">
-          <p class="hosp-privacy" id="hospPrivacy">입력한 검색어는 서버나 기기에 저장되지 않고, 선택한 지역의 실손24 참여 목록에서 바로 찾아 보여 드려요.</p>
+          <input class="search-input hosp-input" id="hospSearch" type="text" inputmode="search" autocomplete="off" placeholder="병원·약국 이름 (예: 아주대병원, OO약국)" aria-describedby="hospPrivacy">
+          <p class="hosp-privacy" id="hospPrivacy">입력한 검색어는 서버나 기기에 저장되지 않고, 전국 실손24 참여 목록에서 바로 찾아 보여 드려요.</p>
           <p class="hosp-pick" id="hospPick" role="status" aria-live="polite" hidden></p>
 
           <div class="hosp-live" id="hospLive">
             <div class="hosp-region-row">
               <label class="hosp-region-label" for="hospRegion">지역</label>
               <select class="hosp-select" id="hospRegion" aria-label="지역 선택">
-                <option value="">지역을 선택하세요</option>
+                <option value="" selected>전국 (전체 지역)</option>
                 <option value="seoul">서울</option>
                 <option value="gyeonggi">경기</option>
                 <option value="incheon">인천</option>
@@ -814,7 +803,8 @@
                 <option value="jeju">제주</option>
               </select>
             </div>
-            <div class="hosp-quick" role="group" aria-label="자주 찾는 지역">
+            <div class="hosp-quick" role="group" aria-label="지역 빠른 선택">
+              <button type="button" class="chip hosp-quick-chip" data-region="" aria-pressed="true">전체</button>
               <button type="button" class="chip hosp-quick-chip" data-region="seoul" aria-pressed="false">서울</button>
               <button type="button" class="chip hosp-quick-chip" data-region="gyeonggi" aria-pressed="false">경기</button>
               <button type="button" class="chip hosp-quick-chip" data-region="incheon" aria-pressed="false">인천</button>
@@ -825,10 +815,7 @@
               <button type="button" class="chip" data-type="clinic" aria-pressed="false">병원·의원</button>
               <button type="button" class="chip" data-type="pharmacy" aria-pressed="false">약국</button>
             </div>
-            <div class="hosp-live-bar">
-              <p class="hosp-status" id="hospStatus" role="status" aria-live="polite">지역을 선택하면 실손24 참여 여부를 바로 찾아 드릴 수 있어요.</p>
-              <button type="button" class="hosp-all-btn" id="hospAllBtn" aria-pressed="false">전체 지역 검색</button>
-            </div>
+            <p class="hosp-status" id="hospStatus" role="status" aria-live="polite">전국 실손24 참여 목록 · 병원·약국 이름을 2글자 이상 입력하면 바로 찾아 드려요.</p>
             <div class="hosp-results" id="hospResults" aria-live="polite"></div>
           </div>
 
@@ -1628,15 +1615,19 @@
     { id: 'jeonbuk', label: '전북' }, { id: 'jeonnam', label: '전남' }, { id: 'gyeongbuk', label: '경북' },
     { id: 'gyeongnam', label: '경남' }, { id: 'jeju', label: '제주' }
   ];
+  /* 전국 검색 로딩 순서: 경기·서울·인천·부산 먼저, 나머지 13개 지역은 4개씩 동시에 불러와요 */
+  var SILSON_LOAD_ORDER = ['gyeonggi', 'seoul', 'incheon', 'busan', 'daegu', 'daejeon', 'gwangju', 'ulsan',
+    'sejong', 'gangwon', 'chungbuk', 'chungnam', 'jeonbuk', 'jeonnam', 'gyeongbuk', 'gyeongnam', 'jeju'];
+  var SILSON_CONCURRENCY = 4;
+  var SILSON_MAX_CARDS = 30;
   var silson = {
     metaAsked: false,
-    cache: {},
-    pending: {},
-    allRows: null,
-    allLoading: false,
-    allFailed: 0,
-    allProgress: '',
-    mode: 'region',
+    totalCount: 0,
+    cache: {},       /* regionId -> rows ([name, type, addr, zip]) */
+    norm: {},        /* regionId -> { names: [], addrs: [] } (소문자·공백 제거) */
+    pending: {},     /* regionId -> Promise */
+    failed: {},      /* regionId -> true (마지막 시도 실패) */
+    nw: { loading: false, completed: false, queue: [], active: 0, done: 0, failedCount: 0 },
     type: 'all',
     timer: null
   };
@@ -1650,6 +1641,9 @@
     for (var i = 0; i < SILSON_REGIONS.length; i++) if (SILSON_REGIONS[i].id === id) return SILSON_REGIONS[i].label;
     return '';
   }
+  function silsonTotalText() {
+    return silson.totalCount ? fmt(silson.totalCount) + '곳' : '실손24 참여 목록';
+  }
   function ensureSilsonMeta() {
     if (silson.metaAsked) return;
     silson.metaAsked = true;
@@ -1657,8 +1651,10 @@
       .then(function (r) { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); })
       .then(function (m) {
         if (!m || typeof m.totalCount !== 'number') return;
+        silson.totalCount = m.totalCount;
         $('hospCredit').textContent = '공공데이터포털 공식 데이터 기준 · 총 ' + fmt(m.totalCount) + '곳'
           + (m.updatedAt ? ' (' + m.updatedAt + ' 갱신)' : '');
+        renderSilson();
       })
       .catch(function () {
         silson.metaAsked = false;
@@ -1673,12 +1669,24 @@
       .then(function (rows) {
         if (!Array.isArray(rows)) throw new Error('bad shard');
         silson.cache[id] = rows;
+        delete silson.failed[id];
         delete silson.pending[id];
         return rows;
       })
       .catch(function (err) { delete silson.pending[id]; throw err; });
     silson.pending[id] = p;
     return p;
+  }
+  function silsonNorm(id) {
+    if (silson.norm[id]) return silson.norm[id];
+    var rows = silson.cache[id];
+    var names = new Array(rows.length), addrs = new Array(rows.length);
+    for (var i = 0; i < rows.length; i++) {
+      names[i] = String(rows[i][0] || '').toLowerCase().replace(/\s+/g, '');
+      addrs[i] = String(rows[i][2] || '').toLowerCase().replace(/\s+/g, '');
+    }
+    silson.norm[id] = { names: names, addrs: addrs };
+    return silson.norm[id];
   }
   function isSubsequence(needle, hay) {
     if (!needle) return false;
@@ -1688,32 +1696,55 @@
     }
     return i === needle.length;
   }
-  function silsonMatches(rows, raw) {
-    var tokens = raw.toLowerCase().split(/\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
-    var rawN = raw.toLowerCase().replace(/\s+/g, '');
+  /* 순위: 0 이름 완전 일치 → 1 이름이 검색어로 시작 → 2 이름에 포함 → 3 이름 부분순서 일치 → 4 주소 일치, -1 불일치 */
+  function silsonRank(nameN, addrN, rawN, tokens) {
+    var strongName = true;
+    var inName = true;
+    for (var t = 0; t < tokens.length; t++) {
+      var tk = tokens[t];
+      if (nameN.indexOf(tk) !== -1) continue;
+      strongName = false;
+      if (isSubsequence(tk, nameN)) continue;
+      inName = false;
+      break;
+    }
+    if (inName) {
+      if (nameN === rawN) return 0;
+      if (nameN.indexOf(rawN) === 0) return 1;
+      if (strongName) return 2;
+      return 3;
+    }
+    for (var u = 0; u < tokens.length; u++) {
+      var tu = tokens[u];
+      if (nameN.indexOf(tu) !== -1 || addrN.indexOf(tu) !== -1 || isSubsequence(tu, nameN)) continue;
+      return -1;
+    }
+    return 4;
+  }
+  function silsonHits(ids, raw) {
+    var tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return [];
+    var rawN = tokens.join('');
+    var type = silson.type;
     var hits = [];
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i];
-      var type = String(r[1] || '');
-      if (silson.type === 'pharmacy' && type !== '약국') continue;
-      if (silson.type === 'clinic' && type === '약국') continue;
-      var nameN = String(r[0] || '').toLowerCase().replace(/\s+/g, '');
-      var addrN = String(r[2] || '').toLowerCase().replace(/\s+/g, '');
-      var hay = nameN + addrN;
-      var weak = 0;
-      var ok = true;
-      for (var t = 0; t < tokens.length; t++) {
-        if (hay.indexOf(tokens[t]) !== -1) continue;
-        if (isSubsequence(tokens[t], nameN)) { weak++; continue; }
-        ok = false;
-        break;
+    for (var k = 0; k < ids.length; k++) {
+      var id = ids[k];
+      var rows = silson.cache[id];
+      if (!rows) continue;
+      var nm = silsonNorm(id);
+      var names = nm.names, addrs = nm.addrs;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var tp = String(r[1] || '');
+        if (type === 'pharmacy' && tp !== '약국') continue;
+        if (type === 'clinic' && tp === '약국') continue;
+        var tier = silsonRank(names[i], addrs[i], rawN, tokens);
+        if (tier < 0) continue;
+        hits.push({ r: r, tier: tier });
       }
-      if (!ok) continue;
-      var rank = weak * 10 + (nameN.indexOf(rawN) === 0 ? 0 : nameN.indexOf(rawN) !== -1 ? 1 : addrN.indexOf(rawN) !== -1 ? 2 : 3);
-      hits.push({ r: r, rank: rank });
     }
     hits.sort(function (a, b) {
-      if (a.rank !== b.rank) return a.rank - b.rank;
+      if (a.tier !== b.tier) return a.tier - b.tier;
       if (a.r[0].length !== b.r[0].length) return a.r[0].length - b.r[0].length;
       return String(a.r[0]).localeCompare(String(b.r[0]), 'ko');
     });
@@ -1728,59 +1759,11 @@
       + '<li>참여 현황은 매일 갱신되니 최종 참여 여부는 <strong>실손24 공식 화면</strong>에서 확인해 주세요.</li>'
       + '</ul></div>';
   }
-  function renderSilson() {
-    var status = $('hospStatus');
-    var box = $('hospResults');
-    var raw = $('hospSearch').value.trim();
-    var qlen = raw.replace(/\s+/g, '').length;
-    var id = $('hospRegion').value || '';
-    var rows;
-
-    if (silson.mode === 'all') {
-      if (silson.allLoading) {
-        status.textContent = silson.allProgress || '전체 지역 목록을 불러오고 있어요…';
-        box.innerHTML = '';
-        return;
-      }
-      if (!silson.allRows) {
-        status.textContent = '전체 지역 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
-        box.innerHTML = '';
-        return;
-      }
-      rows = silson.allRows;
-    } else {
-      if (!id) {
-        status.textContent = '지역을 선택하면 실손24 참여 여부를 바로 찾아 드릴 수 있어요.';
-        box.innerHTML = '';
-        return;
-      }
-      if (!silson.cache[id]) {
-        if (silson.pending[id]) {
-          status.textContent = '‘' + silsonLabel(id) + '’ 목록을 불러오고 있어요…';
-          box.innerHTML = '';
-        }
-        return;
-      }
-      rows = silson.cache[id];
-    }
-    var regionText = silson.mode === 'all' ? '전체 지역' : silsonLabel(id);
-    if (qlen < 2) {
-      status.textContent = regionText + ' · 실손24 참여 ' + fmt(rows.length) + '곳을 불러왔어요. 병원·약국 이름이나 주소를 2글자 이상 입력해 주세요.'
-        + (silson.mode === 'all' && silson.allFailed ? ' (일부 지역 ' + silson.allFailed + '곳은 불러오지 못했어요)' : '');
-      box.innerHTML = '';
-      return;
-    }
-    var hits = silsonMatches(rows, raw);
-    if (!hits.length) {
-      status.textContent = '‘' + raw + '’ · ' + regionText + ' 실손24 참여 목록 ' + fmt(rows.length) + '곳에서 찾지 못했어요.';
-      box.innerHTML = silsonEmptyHtml();
-      return;
-    }
-    status.textContent = '‘' + raw + '’ 검색 결과 ' + fmt(hits.length) + '곳 · ' + regionText;
-    var shown = hits.slice(0, 30);
+  function silsonResultsHtml(hits) {
+    var shown = hits.slice(0, SILSON_MAX_CARDS);
     var html = '';
     if (hits.length > shown.length) {
-      html += '<p class="hosp-more">외 ' + fmt(hits.length - shown.length) + '곳 — 검색어를 더 구체적으로 적어 주세요</p>';
+      html += '<p class="hosp-more">외 ' + fmt(hits.length - shown.length) + '곳 — 지역이나 검색어를 더 구체적으로 적어 주세요</p>';
     }
     for (var i = 0; i < shown.length; i++) {
       var r = shown[i].r;
@@ -1791,65 +1774,166 @@
         + '<a class="hosp-hit-link" href="' + SILSON_OFFICIAL + '" target="_blank" rel="noopener">실손24 공식 화면</a>'
         + '</article>';
     }
-    box.innerHTML = html;
+    return html;
+  }
+  function silsonLoadedIds() {
+    var ids = [];
+    for (var i = 0; i < SILSON_LOAD_ORDER.length; i++) {
+      if (silson.cache[SILSON_LOAD_ORDER[i]]) ids.push(SILSON_LOAD_ORDER[i]);
+    }
+    return ids;
+  }
+  function renderSilson() {
+    var status = $('hospStatus');
+    var box = $('hospResults');
+    var raw = $('hospSearch').value.trim();
+    var qlen = raw.replace(/\s+/g, '').length;
+    var id = $('hospRegion').value || '';
+    var nw = silson.nw;
+
+    if (id) {
+      /* ---- 선택한 지역으로 좁혀 보기 ---- */
+      if (!silson.cache[id]) {
+        status.textContent = (silson.failed[id] && !silson.pending[id])
+          ? '‘' + silsonLabel(id) + '’ 목록을 불러오지 못했어요. 잠시 후 다시 시도하거나 아래 지도·공식 화면 버튼을 이용해 주세요.'
+          : '‘' + silsonLabel(id) + '’ 목록을 불러오고 있어요…';
+        box.innerHTML = '';
+        return;
+      }
+      var rows = silson.cache[id];
+      if (qlen < 2) {
+        status.textContent = '‘' + silsonLabel(id) + '’ · 실손24 참여 ' + fmt(rows.length) + '곳을 불러왔어요. 병원·약국 이름이나 주소를 2글자 이상 입력해 주세요.';
+        box.innerHTML = '';
+        return;
+      }
+      var regionHits = silsonHits([id], raw);
+      if (!regionHits.length) {
+        status.textContent = '‘' + raw + '’ · ' + silsonLabel(id) + ' 실손24 참여 목록 ' + fmt(rows.length) + '곳에서 찾지 못했어요.';
+        box.innerHTML = silsonEmptyHtml();
+        return;
+      }
+      status.textContent = '‘' + raw + '’ 검색 결과 ' + fmt(regionHits.length) + '곳 · ' + silsonLabel(id);
+      box.innerHTML = silsonResultsHtml(regionHits);
+      return;
+    }
+
+    /* ---- 전국 (기본) ---- */
+    if (qlen < 2) {
+      status.textContent = '전국 ' + silsonTotalText() + ' · 병원·약국 이름을 2글자 이상 입력하면 바로 찾아 드려요.';
+      box.innerHTML = '';
+      return;
+    }
+    var ids = silsonLoadedIds();
+    var totalShards = SILSON_LOAD_ORDER.length;
+    if (!nw.loading && !nw.completed && ids.length < totalShards) startNationwide();
+    var hits = silsonHits(ids, raw);
+    if (nw.loading) {
+      status.textContent = '전국 ' + silsonTotalText() + ' 검색 중… (' + nw.done + '/' + totalShards + ')'
+        + (hits.length ? ' · ‘' + raw + '’ ' + fmt(hits.length) + '곳 찾음' : '');
+      box.innerHTML = hits.length ? silsonResultsHtml(hits) : '';
+      return;
+    }
+    if (!ids.length) {
+      status.textContent = '전국 실손24 참여 목록을 불러오지 못했어요. 잠시 후 다시 입력해 주세요.';
+      box.innerHTML = '';
+      return;
+    }
+    var loadedRows = 0;
+    for (var k = 0; k < ids.length; k++) loadedRows += silson.cache[ids[k]].length;
+    var partial = nw.failedCount ? ' (일부 지역 ' + nw.failedCount + '곳은 불러오지 못했어요)' : '';
+    if (!hits.length) {
+      status.textContent = '‘' + raw + '’ · 전국 실손24 참여 목록 ' + fmt(loadedRows) + '곳에서 찾지 못했어요.' + partial;
+      box.innerHTML = silsonEmptyHtml();
+      return;
+    }
+    status.textContent = '‘' + raw + '’ 검색 결과 ' + fmt(hits.length) + '곳 · 전국' + partial;
+    box.innerHTML = silsonResultsHtml(hits);
+  }
+  function startNationwide() {
+    var nw = silson.nw;
+    if (nw.loading) return;
+    var todo = [];
+    for (var i = 0; i < SILSON_LOAD_ORDER.length; i++) {
+      if (!silson.cache[SILSON_LOAD_ORDER[i]]) todo.push(SILSON_LOAD_ORDER[i]);
+    }
+    nw.failedCount = 0;
+    nw.completed = false;
+    if (!todo.length) { nw.done = SILSON_LOAD_ORDER.length; nw.completed = true; return; }
+    nw.loading = true;
+    nw.done = SILSON_LOAD_ORDER.length - todo.length;
+    nw.queue = todo;
+    nw.active = 0;
+    pumpNationwide();
+  }
+  function pumpNationwide() {
+    var nw = silson.nw;
+    while (nw.active < SILSON_CONCURRENCY && nw.queue.length) {
+      (function (rid) {
+        nw.active++;
+        loadSilsonRegion(rid).then(function () {
+          nw.active--;
+          nw.done++;
+          pumpNationwide();
+          renderSilson();
+        }, function () {
+          nw.active--;
+          nw.done++;
+          nw.failedCount++;
+          silson.failed[rid] = true;
+          pumpNationwide();
+          renderSilson();
+        });
+      })(nw.queue.shift());
+    }
+    if (nw.active === 0 && !nw.queue.length && nw.loading) {
+      nw.loading = false;
+      nw.completed = true;
+    }
   }
   function scheduleSilson(delay) {
     if (silson.timer) clearTimeout(silson.timer);
-    silson.timer = setTimeout(function () { silson.timer = null; renderSilson(); }, typeof delay === 'number' ? delay : 120);
+    silson.timer = setTimeout(function () { silson.timer = null; runSearch(); }, typeof delay === 'number' ? delay : 120);
+  }
+  function tryLoadRegion(id) {
+    if (silson.cache[id] || silson.pending[id]) return;
+    loadSilsonRegion(id).then(function () {
+      if (($('hospRegion').value || '') === id) renderSilson();
+    }).catch(function () {
+      silson.failed[id] = true;
+      if (($('hospRegion').value || '') === id) renderSilson();
+    });
+  }
+  function runSearch() {
+    var id = $('hospRegion').value || '';
+    var raw = $('hospSearch').value.trim();
+    var qlen = raw.replace(/\s+/g, '').length;
+    if (!id) {
+      if (qlen >= 2) {
+        if (!silson.nw.loading) silson.nw.completed = false;
+        startNationwide();
+      }
+      renderSilson();
+      return;
+    }
+    tryLoadRegion(id);
+    renderSilson();
   }
   function setSilsonRegion(id) {
     $('hospRegion').value = id;
     $all('.hosp-quick-chip').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-region') === id ? 'true' : 'false');
     });
-    silson.mode = 'region';
-    $('hospAllBtn').setAttribute('aria-pressed', 'false');
-    if (!id) { renderSilson(); return; }
-    if (silson.cache[id]) { renderSilson(); return; }
-    renderSilson();
-    loadSilsonRegion(id).then(function () {
-      if (silson.mode === 'region' && $('hospRegion').value === id) renderSilson();
-    }).catch(function () {
-      if (silson.mode === 'region' && $('hospRegion').value === id) {
-        $('hospStatus').textContent = '‘' + silsonLabel(id) + '’ 목록을 불러오지 못했어요. 잠시 후 다시 시도하거나 아래 지도·공식 화면 버튼을 이용해 주세요.';
-        $('hospResults').innerHTML = '';
+    if (!id) {
+      var raw = $('hospSearch').value.trim();
+      if (raw.replace(/\s+/g, '').length >= 2) {
+        if (!silson.nw.loading) silson.nw.completed = false;
+        startNationwide();
       }
-    });
-  }
-  function loadAllSilsonRegions() {
-    if (silson.allLoading) return;
-    silson.mode = 'all';
-    $('hospRegion').value = '';
-    $all('.hosp-quick-chip').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-    $('hospAllBtn').setAttribute('aria-pressed', 'true');
-    if (silson.allRows) { renderSilson(); return; }
-    silson.allLoading = true;
-    silson.allFailed = 0;
-    var ids = SILSON_REGIONS.map(function (x) { return x.id; });
-    var acc = [];
-    var idx = 0;
-    function step() {
-      if (idx >= ids.length) {
-        silson.allLoading = false;
-        silson.allProgress = '';
-        silson.allRows = acc;
-        renderSilson();
-        return;
-      }
-      var rid = ids[idx];
-      silson.allProgress = '전체 지역 목록을 불러오고 있어요… (' + (idx + 1) + '/' + ids.length + ' ' + silsonLabel(rid) + ')';
       renderSilson();
-      loadSilsonRegion(rid).then(function (rows) {
-        acc = acc.concat(rows);
-        idx++;
-        step();
-      }).catch(function () {
-        silson.allFailed++;
-        idx++;
-        step();
-      });
+      return;
     }
-    step();
+    tryLoadRegion(id);
+    renderSilson();
   }
   $('hospRegion').addEventListener('change', function () {
     setSilsonRegion($('hospRegion').value);
@@ -1864,7 +1948,6 @@
       renderSilson();
     });
   });
-  $('hospAllBtn').addEventListener('click', loadAllSilsonRegions);
 
   function updateHospLinks() {
     var raw = $('hospSearch').value.trim();
@@ -1882,9 +1965,9 @@
         x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
       });
       updateHospLinks();
-      renderSilson();
+      runSearch();
       var pick = $('hospPick');
-      pick.textContent = '검색창에 ‘' + dept + '’를 넣었어요. 아래 지도 버튼을 누르면 주변 실손24 참여처를 찾아요.';
+      pick.textContent = '검색창에 ‘' + dept + '’를 넣었어요. 아래 결과와 지도 버튼에서 가까운 실손24 참여처를 확인해 보세요.';
       pick.hidden = false;
       try { $('hospSearch').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
     });
