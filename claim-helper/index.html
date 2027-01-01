@@ -413,6 +413,58 @@
   .btn.copied { background: var(--key); color: var(--on-key); }
   .hosp-note { margin: 10px 2px 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
 
+  /* ---- 실손24 실시간 참여 검색 ---- */
+  .hosp-live { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fill); }
+  .hosp-region-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hosp-region-label { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .hosp-select {
+    flex: 1 1 auto; min-width: 0; height: 44px; border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text); padding: 0 12px;
+    font: inherit; font-size: 14px; font-weight: 700;
+  }
+  .hosp-select:focus-visible { outline: 2px solid var(--key); outline-offset: 0; }
+  .hosp-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hosp-quick .chip, .hosp-type-row .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13px; }
+  .hosp-live-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+  .hosp-status { flex: 1 1 180px; min-width: 0; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+  .hosp-all-btn {
+    appearance: none; -webkit-appearance: none; border: 0;
+    flex: 0 0 auto; min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .hosp-all-btn:active { transform: scale(.97); }
+  .hosp-all-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .hosp-all-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .hosp-results { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .hosp-results:empty { display: none; }
+  .hosp-more { margin: 0; padding: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--amber); line-height: 1.5; }
+  .hosp-hit { padding: 10px 12px; border-radius: 14px; background: var(--fill); min-width: 0; }
+  .hosp-hit-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .hosp-badge {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px;
+    background: rgba(27, 110, 58, .12); color: var(--green);
+    font-size: 12px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+  }
+  .hosp-type { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .hosp-hit-name { margin: 4px 0 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+  .hosp-hit-addr { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+  .hosp-hit-link {
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px;
+    color: var(--text); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .hosp-hit-link:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 8px; }
+  .hosp-empty { padding: 12px; border-radius: 14px; background: rgba(138, 83, 0, .1); color: var(--amber); min-width: 0; }
+  .hosp-empty-title { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.4; }
+  .hosp-empty-list { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.55; }
+  .hosp-empty-list strong { font-weight: 800; }
+  .hosp-credit { margin: 8px 2px 0; font-size: 11.5px; color: var(--quiet); line-height: 1.5; }
+  @media (prefers-color-scheme: dark) {
+    .hosp-badge { background: rgba(129, 201, 149, .16); }
+    .hosp-empty { background: rgba(242, 182, 90, .12); }
+  }
+
   .guide-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
   .guide-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
   .guide-list li { position: relative; padding-left: 12px; font-size: 13.5px; line-height: 1.55; }
@@ -735,8 +787,51 @@
         <section class="card hosp-tool" aria-labelledby="hospToolTitle">
           <label class="sec-label" id="hospToolTitle" for="hospSearch">실손24 참여 병원·약국 검색 도우미</label>
           <input class="search-input hosp-input" id="hospSearch" type="text" inputmode="search" autocomplete="off" placeholder="병원·약국 이름 또는 동네 (예: 광교중앙역 내과, ○○병원)" aria-describedby="hospPrivacy">
-          <p class="hosp-privacy" id="hospPrivacy">입력한 검색어는 서버나 기기에 저장되지 않고 지도·공식 화면으로만 바로 이동해요.</p>
+          <p class="hosp-privacy" id="hospPrivacy">입력한 검색어는 서버나 기기에 저장되지 않고, 선택한 지역의 실손24 참여 목록에서 바로 찾아 보여 드려요.</p>
           <p class="hosp-pick" id="hospPick" role="status" aria-live="polite" hidden></p>
+
+          <div class="hosp-live" id="hospLive">
+            <div class="hosp-region-row">
+              <label class="hosp-region-label" for="hospRegion">지역</label>
+              <select class="hosp-select" id="hospRegion" aria-label="지역 선택">
+                <option value="">지역을 선택하세요</option>
+                <option value="seoul">서울</option>
+                <option value="gyeonggi">경기</option>
+                <option value="incheon">인천</option>
+                <option value="busan">부산</option>
+                <option value="daegu">대구</option>
+                <option value="gwangju">광주</option>
+                <option value="daejeon">대전</option>
+                <option value="ulsan">울산</option>
+                <option value="sejong">세종</option>
+                <option value="gangwon">강원</option>
+                <option value="chungbuk">충북</option>
+                <option value="chungnam">충남</option>
+                <option value="jeonbuk">전북</option>
+                <option value="jeonnam">전남</option>
+                <option value="gyeongbuk">경북</option>
+                <option value="gyeongnam">경남</option>
+                <option value="jeju">제주</option>
+              </select>
+            </div>
+            <div class="hosp-quick" role="group" aria-label="자주 찾는 지역">
+              <button type="button" class="chip hosp-quick-chip" data-region="seoul" aria-pressed="false">서울</button>
+              <button type="button" class="chip hosp-quick-chip" data-region="gyeonggi" aria-pressed="false">경기</button>
+              <button type="button" class="chip hosp-quick-chip" data-region="incheon" aria-pressed="false">인천</button>
+              <button type="button" class="chip hosp-quick-chip" data-region="busan" aria-pressed="false">부산</button>
+            </div>
+            <div class="chips hosp-type-row" role="group" aria-label="기관 종류" id="hospTypeChips">
+              <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
+              <button type="button" class="chip" data-type="clinic" aria-pressed="false">병원·의원</button>
+              <button type="button" class="chip" data-type="pharmacy" aria-pressed="false">약국</button>
+            </div>
+            <div class="hosp-live-bar">
+              <p class="hosp-status" id="hospStatus" role="status" aria-live="polite">지역을 선택하면 실손24 참여 여부를 바로 찾아 드릴 수 있어요.</p>
+              <button type="button" class="hosp-all-btn" id="hospAllBtn" aria-pressed="false">전체 지역 검색</button>
+            </div>
+            <div class="hosp-results" id="hospResults" aria-live="polite"></div>
+          </div>
+
           <div class="hosp-actions">
             <a class="btn primary hosp-link" id="hospNaver" href="https://map.naver.com/p/search/%EC%8B%A4%EC%86%9024" target="_blank" rel="noopener">네이버 지도 '실손24' 검색</a>
             <a class="btn secondary hosp-link" id="hospKakao" href="https://map.kakao.com/?q=%EC%8B%A4%EC%86%9024" target="_blank" rel="noopener">카카오맵 '실손24' 검색</a>
@@ -744,6 +839,7 @@
             <button type="button" class="btn secondary" id="hospCopy" hidden>병원명 복사</button>
           </div>
           <p class="hosp-note">지도에서 주변 참여처를 살펴본 뒤, 실손24 공식 화면의 참여병원·참여약국 메뉴에서 정식 상호명·주소를 최종 확인하세요.</p>
+          <p class="hosp-credit" id="hospCredit">공공데이터포털 공식 데이터 기준</p>
           <span id="hospCopyStatus" class="sr-only" role="status" aria-live="polite"></span>
         </section>
 
@@ -919,6 +1015,7 @@
     ['docs', 'calc', 'hospital', 'contact'].forEach(function (n) {
       $('panel-' + n).hidden = (n !== name);
     });
+    if (name === 'hospital') { ensureSilsonMeta(); renderSilson(); }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   $all('.tab').forEach(function (b, idx) {
@@ -1522,6 +1619,253 @@
   $('insSearch').addEventListener('input', applyInsurerFilter);
 
   /* ---------- tab 4: hospital guide (no storage read/write) ---------- */
+  var SILSON_OFFICIAL = 'https://www.silson24.or.kr/claim/web/';
+  var SILSON_REGIONS = [
+    { id: 'seoul', label: '서울' }, { id: 'gyeonggi', label: '경기' }, { id: 'incheon', label: '인천' },
+    { id: 'busan', label: '부산' }, { id: 'daegu', label: '대구' }, { id: 'gwangju', label: '광주' },
+    { id: 'daejeon', label: '대전' }, { id: 'ulsan', label: '울산' }, { id: 'sejong', label: '세종' },
+    { id: 'gangwon', label: '강원' }, { id: 'chungbuk', label: '충북' }, { id: 'chungnam', label: '충남' },
+    { id: 'jeonbuk', label: '전북' }, { id: 'jeonnam', label: '전남' }, { id: 'gyeongbuk', label: '경북' },
+    { id: 'gyeongnam', label: '경남' }, { id: 'jeju', label: '제주' }
+  ];
+  var silson = {
+    metaAsked: false,
+    cache: {},
+    pending: {},
+    allRows: null,
+    allLoading: false,
+    allFailed: 0,
+    allProgress: '',
+    mode: 'region',
+    type: 'all',
+    timer: null
+  };
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+  function silsonLabel(id) {
+    for (var i = 0; i < SILSON_REGIONS.length; i++) if (SILSON_REGIONS[i].id === id) return SILSON_REGIONS[i].label;
+    return '';
+  }
+  function ensureSilsonMeta() {
+    if (silson.metaAsked) return;
+    silson.metaAsked = true;
+    fetch('./data/meta.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); })
+      .then(function (m) {
+        if (!m || typeof m.totalCount !== 'number') return;
+        $('hospCredit').textContent = '공공데이터포털 공식 데이터 기준 · 총 ' + fmt(m.totalCount) + '곳'
+          + (m.updatedAt ? ' (' + m.updatedAt + ' 갱신)' : '');
+      })
+      .catch(function () {
+        silson.metaAsked = false;
+        $('hospCredit').textContent = '공공데이터포털 공식 데이터 기준';
+      });
+  }
+  function loadSilsonRegion(id) {
+    if (silson.cache[id]) return Promise.resolve(silson.cache[id]);
+    if (silson.pending[id]) return silson.pending[id];
+    var p = fetch('./data/' + id + '.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error('bad shard');
+        silson.cache[id] = rows;
+        delete silson.pending[id];
+        return rows;
+      })
+      .catch(function (err) { delete silson.pending[id]; throw err; });
+    silson.pending[id] = p;
+    return p;
+  }
+  function isSubsequence(needle, hay) {
+    if (!needle) return false;
+    var i = 0;
+    for (var j = 0; j < hay.length && i < needle.length; j++) {
+      if (hay.charAt(j) === needle.charAt(i)) i++;
+    }
+    return i === needle.length;
+  }
+  function silsonMatches(rows, raw) {
+    var tokens = raw.toLowerCase().split(/\s+/).map(function (t) { return t.replace(/\s+/g, ''); }).filter(Boolean);
+    var rawN = raw.toLowerCase().replace(/\s+/g, '');
+    var hits = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var type = String(r[1] || '');
+      if (silson.type === 'pharmacy' && type !== '약국') continue;
+      if (silson.type === 'clinic' && type === '약국') continue;
+      var nameN = String(r[0] || '').toLowerCase().replace(/\s+/g, '');
+      var addrN = String(r[2] || '').toLowerCase().replace(/\s+/g, '');
+      var hay = nameN + addrN;
+      var weak = 0;
+      var ok = true;
+      for (var t = 0; t < tokens.length; t++) {
+        if (hay.indexOf(tokens[t]) !== -1) continue;
+        if (isSubsequence(tokens[t], nameN)) { weak++; continue; }
+        ok = false;
+        break;
+      }
+      if (!ok) continue;
+      var rank = weak * 10 + (nameN.indexOf(rawN) === 0 ? 0 : nameN.indexOf(rawN) !== -1 ? 1 : addrN.indexOf(rawN) !== -1 ? 2 : 3);
+      hits.push({ r: r, rank: rank });
+    }
+    hits.sort(function (a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      if (a.r[0].length !== b.r[0].length) return a.r[0].length - b.r[0].length;
+      return String(a.r[0]).localeCompare(String(b.r[0]), 'ko');
+    });
+    return hits;
+  }
+  function silsonEmptyHtml() {
+    return '<div class="hosp-empty" role="note">'
+      + '<p class="hosp-empty-title">⚠️ 실손24 목록에서 찾지 못했어요</p>'
+      + '<ul class="hosp-empty-list">'
+      + '<li><strong>정식 상호명이 다를 수 있어요</strong> (예: ‘삼성병원’ 대신 ‘삼성서울병원’). 아래 <strong>네이버 지도 · 카카오맵</strong> 버튼으로 정식 이름을 확인해 보세요.</li>'
+      + '<li>아직 <strong>미참여 기관</strong>이면 <strong>서류</strong> 탭에서 준비물을 확인하고 <strong>보험사</strong> 탭의 앱·팩스로 청구해 주세요.</li>'
+      + '<li>참여 현황은 매일 갱신되니 최종 참여 여부는 <strong>실손24 공식 화면</strong>에서 확인해 주세요.</li>'
+      + '</ul></div>';
+  }
+  function renderSilson() {
+    var status = $('hospStatus');
+    var box = $('hospResults');
+    var raw = $('hospSearch').value.trim();
+    var qlen = raw.replace(/\s+/g, '').length;
+    var id = $('hospRegion').value || '';
+    var rows;
+
+    if (silson.mode === 'all') {
+      if (silson.allLoading) {
+        status.textContent = silson.allProgress || '전체 지역 목록을 불러오고 있어요…';
+        box.innerHTML = '';
+        return;
+      }
+      if (!silson.allRows) {
+        status.textContent = '전체 지역 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+        box.innerHTML = '';
+        return;
+      }
+      rows = silson.allRows;
+    } else {
+      if (!id) {
+        status.textContent = '지역을 선택하면 실손24 참여 여부를 바로 찾아 드릴 수 있어요.';
+        box.innerHTML = '';
+        return;
+      }
+      if (!silson.cache[id]) {
+        if (silson.pending[id]) {
+          status.textContent = '‘' + silsonLabel(id) + '’ 목록을 불러오고 있어요…';
+          box.innerHTML = '';
+        }
+        return;
+      }
+      rows = silson.cache[id];
+    }
+    var regionText = silson.mode === 'all' ? '전체 지역' : silsonLabel(id);
+    if (qlen < 2) {
+      status.textContent = regionText + ' · 실손24 참여 ' + fmt(rows.length) + '곳을 불러왔어요. 병원·약국 이름이나 주소를 2글자 이상 입력해 주세요.'
+        + (silson.mode === 'all' && silson.allFailed ? ' (일부 지역 ' + silson.allFailed + '곳은 불러오지 못했어요)' : '');
+      box.innerHTML = '';
+      return;
+    }
+    var hits = silsonMatches(rows, raw);
+    if (!hits.length) {
+      status.textContent = '‘' + raw + '’ · ' + regionText + ' 실손24 참여 목록 ' + fmt(rows.length) + '곳에서 찾지 못했어요.';
+      box.innerHTML = silsonEmptyHtml();
+      return;
+    }
+    status.textContent = '‘' + raw + '’ 검색 결과 ' + fmt(hits.length) + '곳 · ' + regionText;
+    var shown = hits.slice(0, 30);
+    var html = '';
+    if (hits.length > shown.length) {
+      html += '<p class="hosp-more">외 ' + fmt(hits.length - shown.length) + '곳 — 검색어를 더 구체적으로 적어 주세요</p>';
+    }
+    for (var i = 0; i < shown.length; i++) {
+      var r = shown[i].r;
+      html += '<article class="hosp-hit">'
+        + '<div class="hosp-hit-top"><span class="hosp-badge">✅ 실손24 참여</span><span class="hosp-type">' + escHtml(r[1]) + '</span></div>'
+        + '<h3 class="hosp-hit-name">' + escHtml(r[0]) + '</h3>'
+        + '<p class="hosp-hit-addr">' + escHtml(r[2]) + (r[3] ? ' (' + escHtml(r[3]) + ')' : '') + '</p>'
+        + '<a class="hosp-hit-link" href="' + SILSON_OFFICIAL + '" target="_blank" rel="noopener">실손24 공식 화면</a>'
+        + '</article>';
+    }
+    box.innerHTML = html;
+  }
+  function scheduleSilson(delay) {
+    if (silson.timer) clearTimeout(silson.timer);
+    silson.timer = setTimeout(function () { silson.timer = null; renderSilson(); }, typeof delay === 'number' ? delay : 120);
+  }
+  function setSilsonRegion(id) {
+    $('hospRegion').value = id;
+    $all('.hosp-quick-chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-region') === id ? 'true' : 'false');
+    });
+    silson.mode = 'region';
+    $('hospAllBtn').setAttribute('aria-pressed', 'false');
+    if (!id) { renderSilson(); return; }
+    if (silson.cache[id]) { renderSilson(); return; }
+    renderSilson();
+    loadSilsonRegion(id).then(function () {
+      if (silson.mode === 'region' && $('hospRegion').value === id) renderSilson();
+    }).catch(function () {
+      if (silson.mode === 'region' && $('hospRegion').value === id) {
+        $('hospStatus').textContent = '‘' + silsonLabel(id) + '’ 목록을 불러오지 못했어요. 잠시 후 다시 시도하거나 아래 지도·공식 화면 버튼을 이용해 주세요.';
+        $('hospResults').innerHTML = '';
+      }
+    });
+  }
+  function loadAllSilsonRegions() {
+    if (silson.allLoading) return;
+    silson.mode = 'all';
+    $('hospRegion').value = '';
+    $all('.hosp-quick-chip').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    $('hospAllBtn').setAttribute('aria-pressed', 'true');
+    if (silson.allRows) { renderSilson(); return; }
+    silson.allLoading = true;
+    silson.allFailed = 0;
+    var ids = SILSON_REGIONS.map(function (x) { return x.id; });
+    var acc = [];
+    var idx = 0;
+    function step() {
+      if (idx >= ids.length) {
+        silson.allLoading = false;
+        silson.allProgress = '';
+        silson.allRows = acc;
+        renderSilson();
+        return;
+      }
+      var rid = ids[idx];
+      silson.allProgress = '전체 지역 목록을 불러오고 있어요… (' + (idx + 1) + '/' + ids.length + ' ' + silsonLabel(rid) + ')';
+      renderSilson();
+      loadSilsonRegion(rid).then(function (rows) {
+        acc = acc.concat(rows);
+        idx++;
+        step();
+      }).catch(function () {
+        silson.allFailed++;
+        idx++;
+        step();
+      });
+    }
+    step();
+  }
+  $('hospRegion').addEventListener('change', function () {
+    setSilsonRegion($('hospRegion').value);
+  });
+  $all('.hosp-quick-chip').forEach(function (b) {
+    b.addEventListener('click', function () { setSilsonRegion(b.getAttribute('data-region')); });
+  });
+  $all('#hospTypeChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      silson.type = c.getAttribute('data-type');
+      $all('#hospTypeChips .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      renderSilson();
+    });
+  });
+  $('hospAllBtn').addEventListener('click', loadAllSilsonRegions);
+
   function updateHospLinks() {
     var raw = $('hospSearch').value.trim();
     var q = raw ? raw + ' 실손24' : '실손24';
@@ -1538,6 +1882,7 @@
         x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
       });
       updateHospLinks();
+      renderSilson();
       var pick = $('hospPick');
       pick.textContent = '검색창에 ‘' + dept + '’를 넣었어요. 아래 지도 버튼을 누르면 주변 실손24 참여처를 찾아요.';
       pick.hidden = false;
@@ -1549,6 +1894,7 @@
     $('hospPick').hidden = true;
     $('hospPick').textContent = '';
     updateHospLinks();
+    scheduleSilson(120);
   });
   $('hospCopy').addEventListener('click', function () {
     var btn = $('hospCopy');
