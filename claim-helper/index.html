@@ -423,8 +423,6 @@
     font: inherit; font-size: 14px; font-weight: 700;
   }
   .hosp-select:focus-visible { outline: 2px solid var(--key); outline-offset: 0; }
-  .hosp-quick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .hosp-quick .chip, .hosp-type-row .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13px; }
   .hosp-status { min-width: 0; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
   .hosp-results { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .hosp-results:empty { display: none; }
@@ -802,18 +800,6 @@
                 <option value="gyeongnam">경남</option>
                 <option value="jeju">제주</option>
               </select>
-            </div>
-            <div class="hosp-quick" role="group" aria-label="지역 빠른 선택">
-              <button type="button" class="chip hosp-quick-chip" data-region="" aria-pressed="true">전체</button>
-              <button type="button" class="chip hosp-quick-chip" data-region="seoul" aria-pressed="false">서울</button>
-              <button type="button" class="chip hosp-quick-chip" data-region="gyeonggi" aria-pressed="false">경기</button>
-              <button type="button" class="chip hosp-quick-chip" data-region="incheon" aria-pressed="false">인천</button>
-              <button type="button" class="chip hosp-quick-chip" data-region="busan" aria-pressed="false">부산</button>
-            </div>
-            <div class="chips hosp-type-row" role="group" aria-label="기관 종류" id="hospTypeChips">
-              <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
-              <button type="button" class="chip" data-type="clinic" aria-pressed="false">병원·의원</button>
-              <button type="button" class="chip" data-type="pharmacy" aria-pressed="false">약국</button>
             </div>
             <p class="hosp-status" id="hospStatus" role="status" aria-live="polite">전국 실손24 참여 목록 · 병원·약국 이름을 2글자 이상 입력하면 바로 찾아 드려요.</p>
             <div class="hosp-results" id="hospResults" aria-live="polite"></div>
@@ -1628,7 +1614,6 @@
     pending: {},     /* regionId -> Promise */
     failed: {},      /* regionId -> true (마지막 시도 실패) */
     nw: { loading: false, completed: false, queue: [], active: 0, done: 0, failedCount: 0 },
-    type: 'all',
     timer: null
   };
 
@@ -1725,7 +1710,6 @@
     var tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
     if (!tokens.length) return [];
     var rawN = tokens.join('');
-    var type = silson.type;
     var hits = [];
     for (var k = 0; k < ids.length; k++) {
       var id = ids[k];
@@ -1735,9 +1719,6 @@
       var names = nm.names, addrs = nm.addrs;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var tp = String(r[1] || '');
-        if (type === 'pharmacy' && tp !== '약국') continue;
-        if (type === 'clinic' && tp === '약국') continue;
         var tier = silsonRank(names[i], addrs[i], rawN, tokens);
         if (tier < 0) continue;
         hits.push({ r: r, tier: tier });
@@ -1920,9 +1901,6 @@
   }
   function setSilsonRegion(id) {
     $('hospRegion').value = id;
-    $all('.hosp-quick-chip').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-region') === id ? 'true' : 'false');
-    });
     if (!id) {
       var raw = $('hospSearch').value.trim();
       if (raw.replace(/\s+/g, '').length >= 2) {
@@ -1937,16 +1915,6 @@
   }
   $('hospRegion').addEventListener('change', function () {
     setSilsonRegion($('hospRegion').value);
-  });
-  $all('.hosp-quick-chip').forEach(function (b) {
-    b.addEventListener('click', function () { setSilsonRegion(b.getAttribute('data-region')); });
-  });
-  $all('#hospTypeChips .chip').forEach(function (c) {
-    c.addEventListener('click', function () {
-      silson.type = c.getAttribute('data-type');
-      $all('#hospTypeChips .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-      renderSilson();
-    });
   });
 
   function updateHospLinks() {
