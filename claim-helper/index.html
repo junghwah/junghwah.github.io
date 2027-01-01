@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>보험금 청구 준비 도우미</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --red: #B3261E;
+    --amber: #8A5300;
+    --green: #1B6E3A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #FF8A80;
+      --amber: #F2B65A;
+      --green: #81C995;
+    }
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  [hidden] { display: none !important; }
+  button { font: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---- frame ---- */
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .head { padding: 0 2px; }
+  .head h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .lead { margin: 6px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.45; }
+  .privacy {
+    display: flex; align-items: flex-start; gap: 6px;
+    margin: 10px 0 0; font-size: 13px; line-height: 1.45;
+  }
+  .privacy .dot { margin-top: 5px; }
+  .privacy strong { font-weight: 800; }
+  .privacy-sub { display: block; margin-top: 1px; color: var(--quiet); font-weight: 500; font-size: 12.5px; }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; background: var(--faint); }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+
+  /* ---- tabs ---- */
+  .tabs {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; gap: 4px;
+    margin: 12px -16px 14px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px;
+    background: var(--ground);
+  }
+  .tab {
+    appearance: none; -webkit-appearance: none; border: 0;
+    flex: 1 1 0; min-width: 0; min-height: 44px;
+    padding: 0 4px; border-radius: 999px;
+    background: var(--card); color: var(--text);
+    font-size: 14px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .tab:active { transform: scale(.97); }
+  .tab[aria-selected="true"] { background: var(--key); color: var(--on-key); }
+  .tab:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; }
+  .panel { min-width: 0; }
+
+  /* ---- shared bits ---- */
+  .sec-label {
+    display: block; margin: 0 0 8px;
+    font-size: 12.5px; font-weight: 700; color: var(--quiet); line-height: 1.35;
+  }
+  .sec-label .opt { font-weight: 600; }
+  .field { min-width: 0; }
+  .card .field + .field { margin-top: 18px; }
+  .hint { margin: 8px 0 0; font-size: 12px; color: var(--quiet); line-height: 1.5; }
+  .foot-note { margin: 0; padding: 0 4px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.two .chip { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  .chips.four .chip { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .chip {
+    appearance: none; -webkit-appearance: none; border: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--card); color: var(--text);
+    font-size: 13.5px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .card .chip { background: var(--fill); }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .chip:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .gen-chip, .g2-chip, .n5-chip {
+    flex-direction: column; gap: 0; padding: 6px 14px; min-height: 52px; line-height: 1.25;
+  }
+  .chip-main { font-size: 14px; font-weight: 700; }
+  .chip-sub { font-size: 11px; font-weight: 500; color: var(--quiet); }
+  .chip[aria-pressed="true"] .chip-sub { color: var(--on-key); opacity: .78; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 10px 16px; border: 0; border-radius: 12px;
+    font-size: 14px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none;
+    cursor: pointer; white-space: nowrap;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.secondary { background: var(--fill); color: var(--text); }
+  .btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  /* ---- tab 1 ---- */
+  .doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .check-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .check-head h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .check-count { font-size: 13px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .check-count.done { color: var(--green); font-weight: 700; }
+  .bar-track { height: 8px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 10px; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--key); transition: width 160ms ease-out; }
+  .check-list { margin-top: 4px; }
+  .check-row {
+    appearance: none; -webkit-appearance: none; border: 0;
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 52px; padding: 8px 0;
+    background: transparent; color: var(--text);
+    font-size: 15px; font-weight: 500; line-height: 1.4; text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .check-row:active { transform: scale(.98); }
+  .check-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 10px; }
+  .box {
+    position: relative; width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: 7px; border: 1.5px solid var(--quiet);
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .box::after {
+    content: ''; position: absolute; left: 7px; top: 3px;
+    width: 5px; height: 10px;
+    border: solid var(--on-key); border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0); transform-origin: center;
+    transition: transform 120ms ease-out;
+  }
+  .check-row[aria-checked="true"] .box { background: var(--key); border-color: var(--key); }
+  .check-row[aria-checked="true"] .box::after { transform: rotate(45deg) scale(1); }
+  .check-foot { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; margin-top: 2px; }
+  .ghost-btn {
+    appearance: none; -webkit-appearance: none; border: 0;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .ghost-btn:active { transform: scale(.97); }
+  .ghost-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .reset-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+  .reset-q { font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .tip-card { padding: 14px 16px; }
+  .tip-label { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .tip-text { margin: 0; font-size: 14px; line-height: 1.62; }
+
+  /* ---- tab 2 ---- */
+  .disclaimer {
+    margin: 0; padding: 10px 16px; border-radius: 20px;
+    background: var(--card); font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.5;
+  }
+  .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .calc-side { min-width: 0; }
+
+  .switch-row {
+    appearance: none; -webkit-appearance: none; border: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 52px; padding: 6px 0;
+    background: transparent; color: var(--text); text-align: left; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .switch-row:active { transform: scale(.99); }
+  .switch-row:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; border-radius: 10px; }
+  .switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .switch-title { font-size: 14px; font-weight: 700; }
+  .switch-sub { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.45; }
+  .switch-track {
+    position: relative; flex: 0 0 48px; width: 48px; height: 28px; border-radius: 999px;
+    background: var(--fill); transition: background-color 140ms ease-out;
+  }
+  .switch-knob {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--quiet); transition: transform 140ms ease-out, background-color 140ms ease-out;
+  }
+  .switch-row[aria-checked="true"] .switch-track { background: var(--key); }
+  .switch-row[aria-checked="true"] .switch-knob { transform: translateX(20px); background: var(--on-key); }
+
+  .amount-wrap { position: relative; }
+  .amount-input {
+    width: 100%; height: 52px; border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    padding: 0 36px 0 14px; font: inherit; font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .amount-input::placeholder { color: var(--quiet); opacity: 1; font-weight: 600; }
+  .amount-input:focus { outline: 2px solid var(--key); outline-offset: 0; }
+  .amount-unit {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; font-weight: 600; color: var(--quiet); pointer-events: none;
+  }
+  .quick-row { display: flex; gap: 6px; margin-top: 8px; }
+  .quick {
+    appearance: none; -webkit-appearance: none; border: 0;
+    flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .quick:active { transform: scale(.97); }
+  .quick:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .summary-card { padding: 18px 16px 16px; }
+  .sum-label { font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .sum-empty { margin: 8px 0 2px; font-size: 15px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+  .payout { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .payout-num { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .payout-unit { font-size: 20px; font-weight: 700; color: var(--quiet); }
+  .payout-range { display: grid; gap: 2px; margin-top: 6px; }
+  .range-row { display: flex; align-items: baseline; gap: 8px; }
+  .range-tag { flex: none; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .range-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+  .sum-bar { height: 10px; margin-top: 14px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+  .sum-bar-fill { display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--key); transition: width 160ms ease-out; }
+  .sum-legend { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .sum-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .sum-tile { background: var(--fill); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .tile-label { display: block; font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .tile-val { display: block; margin-top: 2px; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+  .breakdown { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+  .notes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .notes li { position: relative; padding-left: 12px; font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+  .notes li::before {
+    content: ''; position: absolute; left: 1px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint);
+  }
+  .notes li.warn::before { left: 0; top: 6px; width: 6px; height: 6px; background: var(--amber); }
+  #goContact { width: 100%; margin-top: 14px; }
+
+  /* ---- tab 3 ---- */
+  .silson h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .silson-lead { margin: 6px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.5; }
+  .silson-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
+  .facts { margin: 12px 0 0; padding-left: 16px; display: grid; gap: 4px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .facts li::marker { color: var(--faint); }
+
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .search-input {
+    width: 100%; height: 48px; border: 0; border-radius: 12px;
+    background: var(--card); color: var(--text); padding: 0 14px;
+    font: inherit; font-size: 15px;
+  }
+  .search-input::placeholder { color: var(--quiet); opacity: 1; }
+  .search-input:focus { outline: 2px solid var(--key); outline-offset: 0; }
+  .filter-chips .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 13px; }
+
+  .search-status { margin: 0; padding: 0 4px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .empty-result { margin: 0; padding: 16px; border-radius: 20px; background: var(--card); font-size: 14px; color: var(--quiet); text-align: center; }
+
+  .ins-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .insurer { padding: 12px 16px 10px; }
+  .ins-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .ins-name { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .ins-type { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .ins-line { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .ins-line.route { align-items: flex-start; min-height: 0; padding: 6px 0 6px; }
+  .ins-label { flex: 0 0 58px; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .ins-line.route .ins-label { padding-top: 1px; }
+  .ins-num { flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 700; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+  .ins-num.muted { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+  .ins-route { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .act-btn {
+    appearance: none; -webkit-appearance: none; border: 0;
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 13.5px; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer;
+    transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+  }
+  .act-btn:active { transform: scale(.97); }
+  .act-btn.copied { background: var(--key); color: var(--on-key); }
+  .act-btn.long { white-space: normal; font-size: 12.5px; line-height: 1.2; padding: 4px 12px; max-width: 86px; text-align: center; }
+  .act-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .help-card { padding: 14px 16px; }
+  .help-text { margin: 0; font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.7; }
+  .help-tel {
+    display: inline-block; padding: 5px 9px; margin: -5px -4px;
+    border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-weight: 800; text-decoration: none; white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .help-tel:active { transform: scale(.97); }
+  .help-tel:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  /* ---- wide ---- */
+  @media (min-width: 860px) {
+    .page { max-width: 860px; }
+    .doc-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+    .calc-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+    .calc-side { position: sticky; top: calc(72px + env(safe-area-inset-top, 0px)); }
+    .tools { grid-template-columns: minmax(0, 1fr) 360px; align-items: center; }
+    .ins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <h1>보험금 청구 준비 도우미</h1>
+    <p class="lead">서류 확인 · 예상 환급액 · 보험사 연결까지 30초면 돼요.</p>
+    <p class="privacy">
+      <span class="dot dot-green" aria-hidden="true"></span>
+      <span><strong>개인정보 입력·저장 없음</strong> <span class="privacy-sub">이름·연락처·계좌·진단명은 받지 않아요</span></span>
+    </p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="보험금 청구 준비 단계">
+    <button type="button" class="tab" role="tab" id="tab-docs" data-tab="docs" aria-selected="true" aria-controls="panel-docs">서류 체크</button>
+    <button type="button" class="tab" role="tab" id="tab-calc" data-tab="calc" aria-selected="false" aria-controls="panel-calc" tabindex="-1">예상 환급액</button>
+    <button type="button" class="tab" role="tab" id="tab-contact" data-tab="contact" aria-selected="false" aria-controls="panel-contact" tabindex="-1">보험사 연결</button>
+  </nav>
+
+  <main>
+    <!-- ============ TAB 1: 서류 체크 ============ -->
+    <section id="panel-docs" class="panel" role="tabpanel" aria-labelledby="tab-docs">
+      <div class="stack">
+        <div class="field">
+          <span class="sec-label" id="procLabel">진료 종류</span>
+          <div class="chips" role="group" aria-labelledby="procLabel" id="procChips">
+            <button type="button" class="chip" data-proc="outpatient" aria-pressed="true">통원 진료</button>
+            <button type="button" class="chip" data-proc="pharmacy" aria-pressed="false">약국 조제</button>
+            <button type="button" class="chip" data-proc="endoscopy" aria-pressed="false">수면 내시경</button>
+            <button type="button" class="chip" data-proc="scaling" aria-pressed="false">치과 스케일링</button>
+            <button type="button" class="chip" data-proc="inpatient" aria-pressed="false">입원 · 수술</button>
+          </div>
+        </div>
+
+        <div class="doc-grid">
+          <div class="card check-card">
+            <div class="check-head">
+              <h3 id="procTitle">통원 진료</h3>
+              <span class="check-count" id="checkCount">0 / 3</span>
+            </div>
+            <div class="bar-track" id="procProgressWrap" role="progressbar" aria-label="필수 서류 준비 진행" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+              <div class="bar-fill" id="procProgress"></div>
+            </div>
+            <div class="check-list" id="checkList"></div>
+            <div class="check-foot">
+              <button type="button" class="ghost-btn" id="resetBtn">체크 초기화</button>
+              <div class="reset-confirm" id="resetConfirm" hidden>
+                <span class="reset-q">체크를 모두 지울까요?</span>
+                <button type="button" class="ghost-btn" id="resetYes">지우기</button>
+                <button type="button" class="ghost-btn" id="resetNo">취소</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card tip-card">
+            <h3 class="tip-label">알아두실 점</h3>
+            <p class="tip-text" id="procTip"></p>
+          </div>
+        </div>
+
+        <p class="foot-note">청구 기한은 사고일(진료일)로부터 3년이에요 (상법 제662조). 체크 표시만 저장되고 개인정보는 저장하지 않아요.</p>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: 예상 환급액 ============ -->
+    <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="stack">
+        <p class="disclaimer">예상 참고용 · 실제 지급액은 가입 약관·증권 및 보험사 심사 기준이 우선합니다.</p>
+
+        <div class="calc-grid">
+          <div class="stack">
+            <div class="card">
+              <div class="field">
+                <span class="sec-label" id="genLabel">실손 세대</span>
+                <div class="chips" role="group" aria-labelledby="genLabel" id="genChips">
+                  <button type="button" class="chip gen-chip" data-gen="1" aria-pressed="false"><span class="chip-main">1세대</span><span class="chip-sub">(~2009.09)</span></button>
+                  <button type="button" class="chip gen-chip" data-gen="2" aria-pressed="false"><span class="chip-main">2세대</span><span class="chip-sub">(2009.10~2017.03)</span></button>
+                  <button type="button" class="chip gen-chip" data-gen="3" aria-pressed="false"><span class="chip-main">3세대</span><span class="chip-sub">(2017.04~2021.06)</span></button>
+                  <button type="button" class="chip gen-chip" data-gen="4" aria-pressed="true"><span class="chip-main">4세대</span><span class="chip-sub">(2021.07~2026.04)</span></button>
+                  <button type="button" class="chip gen-chip" data-gen="5" aria-pressed="false"><span class="chip-main">5세대</span><span class="chip-sub">(2026.05~)</span></button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="sec-label" id="careLabel">진료 구분</span>
+                <div class="chips two" role="group" aria-labelledby="careLabel" id="careChips">
+                  <button type="button" class="chip" data-care="outpatient" aria-pressed="true">통원</button>
+                  <button type="button" class="chip" data-care="inpatient" aria-pressed="false">입원</button>
+                </div>
+              </div>
+
+              <div class="field" id="hospField">
+                <span class="sec-label" id="hospLabel">병원 종류</span>
+                <div class="chips two" role="group" aria-labelledby="hospLabel" id="hospChips">
+                  <button type="button" class="chip" data-hosp="clinic" aria-pressed="true">병·의원 (+약국)</button>
+                  <button type="button" class="chip" data-hosp="general" aria-pressed="false">종합·상급종합</button>
+                </div>
+              </div>
+
+              <div class="field" id="g2Field" hidden>
+                <span class="sec-label" id="g2Label">2세대 가입 유형</span>
+                <div class="chips two" role="group" aria-labelledby="g2Label" id="g2Chips">
+                  <button type="button" class="chip g2-chip" data-g2="select" aria-pressed="true"><span class="chip-main">선택형</span><span class="chip-sub">급여 10% · 비급여 20%</span></button>
+                  <button type="button" class="chip g2-chip" data-g2="standard" aria-pressed="false"><span class="chip-main">표준형</span><span class="chip-sub">20%</span></button>
+                </div>
+              </div>
+
+              <div class="field" id="sp3Field" hidden>
+                <button type="button" class="switch-row" role="switch" aria-checked="false" id="sp3Switch">
+                  <span class="switch-text">
+                    <span class="switch-title">3대 비급여 특약 가입</span>
+                    <span class="switch-sub">도수·체외충격파·증식·비급여 주사·비급여 MRI: Max(30%, 2만 원)</span>
+                  </span>
+                  <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+                </button>
+              </div>
+
+              <div class="field" id="nhiField" hidden>
+                <span class="sec-label" id="nhiLabel">건강보험 본인부담률</span>
+                <div class="chips four" role="group" aria-labelledby="nhiLabel" id="nhiChips">
+                  <button type="button" class="chip" data-nhi="30" aria-pressed="true">30%</button>
+                  <button type="button" class="chip" data-nhi="40" aria-pressed="false">40%</button>
+                  <button type="button" class="chip" data-nhi="50" aria-pressed="false">50%</button>
+                  <button type="button" class="chip" data-nhi="60" aria-pressed="false">60%</button>
+                </div>
+                <p class="hint" id="nhiHint"></p>
+              </div>
+
+              <div class="field" id="n5Field" hidden>
+                <span class="sec-label" id="n5Label">비급여 유형</span>
+                <div class="chips two" role="group" aria-labelledby="n5Label" id="n5Chips">
+                  <button type="button" class="chip n5-chip" data-n5="severe" aria-pressed="false"><span class="chip-main">중증 비급여</span><span class="chip-sub">(특약1)</span></button>
+                  <button type="button" class="chip n5-chip" data-n5="nonsevere" aria-pressed="true"><span class="chip-main">비중증 비급여</span><span class="chip-sub">(특약2)</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="field">
+                <label class="sec-label" for="inpCovered">급여 본인부담금 <span class="opt">(원)</span></label>
+                <div class="amount-wrap">
+                  <input class="amount-input" id="inpCovered" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+                  <span class="amount-unit" aria-hidden="true">원</span>
+                </div>
+                <div class="quick-row" role="group" aria-label="급여 본인부담금 빠른 입력">
+                  <button type="button" class="quick" data-amount="covered" data-add="10000">+1만</button>
+                  <button type="button" class="quick" data-amount="covered" data-add="50000">+5만</button>
+                  <button type="button" class="quick" data-amount="covered" data-add="100000">+10만</button>
+                  <button type="button" class="quick" data-amount="covered" data-clear="1">지우기</button>
+                </div>
+                <p class="hint">영수증의 급여 본인부담금(공단부담 제외)을 적어 주세요.</p>
+              </div>
+
+              <div class="field">
+                <label class="sec-label" for="inpNoncovered">비급여 금액 <span class="opt">(원)</span></label>
+                <div class="amount-wrap">
+                  <input class="amount-input" id="inpNoncovered" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+                  <span class="amount-unit" aria-hidden="true">원</span>
+                </div>
+                <div class="quick-row" role="group" aria-label="비급여 금액 빠른 입력">
+                  <button type="button" class="quick" data-amount="noncovered" data-add="10000">+1만</button>
+                  <button type="button" class="quick" data-amount="noncovered" data-add="50000">+5만</button>
+                  <button type="button" class="quick" data-amount="noncovered" data-add="100000">+10만</button>
+                  <button type="button" class="quick" data-amount="noncovered" data-clear="1">지우기</button>
+                </div>
+                <p class="hint">비급여 항목 합계 금액을 적어 주세요.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-side">
+            <div class="card summary-card" id="summaryCard">
+              <div class="sum-label">예상 환급액</div>
+              <div class="sum-empty" id="sumEmpty">금액을 입력하면 예상 환급액이 바로 계산돼요</div>
+
+              <div id="sumResult" hidden>
+                <div class="payout" id="payoutBox">
+                  <span class="payout-num" id="payoutMain">0</span><span class="payout-unit">원</span>
+                </div>
+                <div class="payout-range" id="payoutRange" hidden>
+                  <div class="range-row"><span class="range-tag">최소</span><span class="range-val" id="rangeLow">0원</span></div>
+                  <div class="range-row"><span class="range-tag">최대</span><span class="range-val" id="rangeHigh">0원</span></div>
+                </div>
+
+                <div class="sum-bar" aria-hidden="true"><span class="sum-bar-fill" id="barPay"></span></div>
+                <div class="sum-legend">
+                  <span class="lg-item"><span class="dot" style="background: var(--key)" aria-hidden="true"></span>예상 환급</span>
+                  <span class="lg-item"><span class="dot" aria-hidden="true"></span>내 부담</span>
+                </div>
+
+                <div class="sum-tiles">
+                  <div class="sum-tile">
+                    <span class="tile-label">병원비 합계</span>
+                    <span class="tile-val" id="valTotal">0원</span>
+                  </div>
+                  <div class="sum-tile">
+                    <span class="tile-label">예상 내 부담(공제)</span>
+                    <span class="tile-val" id="valDeduct">0원</span>
+                  </div>
+                </div>
+
+                <p class="breakdown" id="breakdown" hidden></p>
+                <ul class="notes" id="calcNotes"></ul>
+              </div>
+
+              <button type="button" class="btn primary" id="goContact">실손24 · 보험사 연결 확인하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: 보험사 연결 ============ -->
+    <section id="panel-contact" class="panel" role="tabpanel" aria-labelledby="tab-contact" hidden>
+      <div class="stack">
+        <section class="card silson" aria-labelledby="silsonTitle">
+          <h2 id="silsonTitle">실손24 공식 전자 청구</h2>
+          <p class="silson-lead">2024-10-25 이후 진료는 연계 병원에서 서류 사진 없이 전자 전송할 수 있어요.</p>
+          <div class="silson-actions">
+            <a class="btn primary" href="https://www.silson24.or.kr/claim/web/" target="_blank" rel="noopener">실손24 전자 청구</a>
+            <a class="btn secondary" href="tel:18113000">1811-3000 전화</a>
+          </div>
+          <ul class="facts">
+            <li>2024-10-25 이후 진료 · 본인인증 필수</li>
+            <li>2026-11-18 금융위 기준 병원·의원·약국 54.2% 연계</li>
+            <li>네이버·토스에서도 연계 병원 청구 가능</li>
+            <li>미연계 병원이나 과거 진료는 아래 보험사 공식 앱/팩스로 접수</li>
+          </ul>
+        </section>
+
+        <div class="tools">
+          <input class="search-input" id="insSearch" type="text" inputmode="search" autocomplete="off" placeholder="보험사 이름 검색" aria-label="보험사 이름 검색">
+          <div class="chips filter-chips" role="group" aria-label="보험사 분류" id="filterChips">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">전체 (14)</button>
+            <button type="button" class="chip" data-filter="life" aria-pressed="false">생명 (4)</button>
+            <button type="button" class="chip" data-filter="nonlife" aria-pressed="false">손해 (10)</button>
+          </div>
+        </div>
+        <p class="search-status" id="searchStatus" hidden></p>
+
+        <div class="ins-grid" id="insList"></div>
+        <p class="empty-result" id="emptyResult" hidden>검색 결과가 없어요. 보험사 이름을 다시 확인해 주세요.</p>
+
+        <p class="foot-note">기준: 2026-12-31 · 팩스 번호·ARS는 보험사 사정에 따라 변동될 수 있으며 최종 기준은 각 보험사 공식 안내가 우선합니다.</p>
+
+        <section class="card help-card" aria-label="문의 안내">
+          <p class="help-text">진행이 막히실 때는 가입하신 보험사 대표 고객센터 또는 실손24 콜센터(<a class="help-tel" href="tel:18113000">1811-3000</a>)로 문의해 주세요.</p>
+        </section>
+
+        <span id="copyStatus" class="sr-only" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- storage (non-PII UI ticks and preferences only) ---------- */
+  var LS = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+  function $(id) { return document.getElementById(id); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function fmt(n) {
+    n = Math.round(Number(n) || 0);
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n) { return fmt(n) + '원'; }
+  function rangeWon(lo, hi) { return lo === hi ? won(lo) : fmt(lo) + ' ~ ' + fmt(hi) + '원'; }
+
+  /* ---------- data: procedures ---------- */
+  var PROCS = [
+    {
+      id: 'outpatient',
+      name: '통원 진료',
+      items: ['진료비 계산서·영수증', '진료비 세부산정내역서', '(약 처방 시) 처방전 또는 약제비 영수증'],
+      tip: '병원 나올 때 영수증과 세부산정내역서를 함께 달라고 하세요. 소액 진료는 공제금액보다 적으면 지급액이 0원일 수 있어요. 실손24 연계 병원(2024-10-25 이후 진료)은 서류 사진 없이 전자 전송 가능.'
+    },
+    {
+      id: 'pharmacy',
+      name: '약국 조제',
+      items: ['약제비 계산서·영수증', '처방전 (질병코드 확인용)'],
+      tip: '병원은 실손24에 연계됐는데 약국이 미연계된 경우가 흔해요. 약국 영수증은 따로 챙기세요.'
+    },
+    {
+      id: 'endoscopy',
+      name: '수면 내시경',
+      items: ['진료비 계산서·영수증', '진료비 세부산정내역서 (필수)', '(용종 제거 시) 조직검사결과지·진료확인서'],
+      tip: '단순 건강검진(국가검진 포함) 목적의 수면비(진정내시경 환자관리료)는 원칙적으로 보상 제외예요. 증상 진료 목적이거나 검진 중 용종 제거·치료 시술을 함께 한 경우 예외 검토(수술비 특약 별도). 대장 K60~K62·K64 비급여 특약 제외 주의.'
+    },
+    {
+      id: 'scaling',
+      name: '치과 스케일링',
+      items: ['진료비 계산서·영수증', '진료비 세부산정내역서'],
+      tip: '연 1회 건강보험 적용 급여 스케일링 기준이며, 2~5세대 통원은 최소 공제 1만 원을 빼고 계산해요. (1세대는 상품별 상이)'
+    },
+    {
+      id: 'inpatient',
+      name: '입원 · 수술',
+      items: ['진료비 계산서·영수증', '진료비 세부산정내역서', '입·퇴원확인서 (진단명·코드 기재)', '진단서 또는 수술확인서'],
+      tip: '실손24 연계 병원이라도 진단서·입퇴원확인서는 전자 전송 대상이 아니므로 사진 첨부가 필요해요. 보험금 청구권 소멸시효는 3년(상법 제662조).'
+    }
+  ];
+
+  /* ---------- data: insurers ---------- */
+  var INSURERS = [
+    { type: 'life', name: '삼성생명', tel: '1588-3114', fax: '1577-4118', route: '모니모 · 실손24 · 홈페이지' },
+    { type: 'life', name: 'NH농협생명', tel: '1544-4000', fax: '02-6971-6040' },
+    { type: 'life', name: '신한라이프', tel: '1588-5580', fax: null },
+    { type: 'life', name: '미래에셋생명', tel: '1588-0220', fax: null },
+    { type: 'nonlife', name: '삼성화재', tel: '1588-5114', fax: '0505-162-0872' },
+    { type: 'nonlife', name: '현대해상', tel: '1588-5656', fax: '0507-774-6060' },
+    { type: 'nonlife', name: 'KB손해보험', tel: '1544-0114', fax: '0505-136-6500' },
+    { type: 'nonlife', name: 'DB손해보험', tel: '1588-0100', fax: '0505-181-4862' },
+    { type: 'nonlife', name: '메리츠화재', tel: '1566-7711', fax: '0505-021-3400' },
+    { type: 'nonlife', name: '한화손해보험', tel: '1566-8000', fax: '0502-779-1004' },
+    { type: 'nonlife', name: '롯데손해보험', tel: '1588-3344', fax: '0507-333-9999' },
+    { type: 'nonlife', name: '흥국화재', tel: '1688-1688', fax: '0504-800-0700' },
+    { type: 'nonlife', name: 'NH농협손해보험', tel: '1644-9000', fax: '0505-060-7000' },
+    { type: 'nonlife', name: '하나손해보험', tel: '1566-3000', fax: '0504-3764-0765' }
+  ];
+
+  /* ---------- state ---------- */
+  var state = {
+    proc: 'outpatient', gen: '4', care: 'outpatient', hospital: 'clinic',
+    g2type: 'select', sp3: false, nhi: '30', n5: 'nonsevere', filter: 'all',
+    covered: 0, noncovered: 0, checks: {}
+  };
+
+  function readChoice(key, allowed, fallback) {
+    var v = LS.get(key);
+    return (v !== null && allowed.indexOf(v) !== -1) ? v : fallback;
+  }
+  state.proc = readChoice('ch_proc', PROCS.map(function (p) { return p.id; }), 'outpatient');
+  state.gen = readChoice('ch_gen', ['1', '2', '3', '4', '5'], '4');
+  state.care = readChoice('ch_care', ['outpatient', 'inpatient'], 'outpatient');
+  state.hospital = readChoice('ch_hosp', ['clinic', 'general'], 'clinic');
+  state.g2type = readChoice('ch_g2type', ['select', 'standard'], 'select');
+  state.nhi = readChoice('ch_nhi', ['30', '40', '50', '60'], '30');
+  state.n5 = readChoice('ch_n5', ['severe', 'nonsevere'], 'nonsevere');
+  state.sp3 = (LS.get('ch_sp3') === '1');
+  PROCS.forEach(function (p) {
+    p.items.forEach(function (_, i) {
+      var k = 'ch_doc_' + p.id + '_' + i;
+      state.checks[k] = (LS.get(k) === '1');
+    });
+  });
+
+  /* ---------- tabs ---------- */
+  function selectTab(name) {
+    $all('.tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    ['docs', 'calc', 'contact'].forEach(function (n) {
+      $('panel-' + n).hidden = (n !== name);
+    });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  $all('.tab').forEach(function (b, idx) {
+    b.addEventListener('click', function () { selectTab(b.getAttribute('data-tab')); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var tabs = $all('.tab');
+      var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      if (next) { selectTab(next.getAttribute('data-tab')); next.focus(); }
+    });
+  });
+
+  /* ---------- tab 1: document checklist ---------- */
+  function currentProc() {
+    for (var i = 0; i < PROCS.length; i++) if (PROCS[i].id === state.proc) return PROCS[i];
+    return PROCS[0];
+  }
+
+  function renderDocs() {
+    $all('#procChips .chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute('data-proc') === state.proc ? 'true' : 'false');
+    });
+    var p = currentProc();
+    $('procTitle').textContent = p.name;
+    var list = $('checkList');
+    list.innerHTML = '';
+    p.items.forEach(function (label, i) {
+      var key = 'ch_doc_' + p.id + '_' + i;
+      var on = !!state.checks[key];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'check-row';
+      btn.setAttribute('role', 'checkbox');
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.setAttribute('data-key', key);
+      var box = document.createElement('span');
+      box.className = 'box';
+      var txt = document.createElement('span');
+      txt.className = 'check-text';
+      txt.textContent = label;
+      btn.appendChild(box);
+      btn.appendChild(txt);
+      btn.addEventListener('click', function () {
+        var now = !state.checks[key];
+        state.checks[key] = now;
+        LS.set(key, now ? '1' : '0');
+        btn.setAttribute('aria-checked', now ? 'true' : 'false');
+        updateDocProgress();
+      });
+      list.appendChild(btn);
+    });
+    $('procTip').textContent = p.tip;
+    hideResetConfirm();
+    updateDocProgress();
+  }
+
+  function updateDocProgress() {
+    var p = currentProc();
+    var total = p.items.length;
+    var done = 0;
+    p.items.forEach(function (_, i) { if (state.checks['ch_doc_' + p.id + '_' + i]) done++; });
+    var countEl = $('checkCount');
+    countEl.textContent = done + ' / ' + total + (done === total ? ' · 완료' : '');
+    countEl.className = 'check-count' + (done === total ? ' done' : '');
+    $('procProgress').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    $('procProgressWrap').setAttribute('aria-valuenow', String(done));
+    $('procProgressWrap').setAttribute('aria-valuemax', String(total));
+  }
+
+  function showResetConfirm() { $('resetBtn').hidden = true; $('resetConfirm').hidden = false; }
+  function hideResetConfirm() { $('resetBtn').hidden = false; $('resetConfirm').hidden = true; }
+  function clearProcChecks() {
+    var p = currentProc();
+    p.items.forEach(function (_, i) {
+      var k = 'ch_doc_' + p.id + '_' + i;
+      state.checks[k] = false;
+      LS.del(k);
+    });
+    renderDocs();
+  }
+  $('resetBtn').addEventListener('click', showResetConfirm);
+  $('resetNo').addEventListener('click', hideResetConfirm);
+  $('resetYes').addEventListener('click', clearProcChecks);
+  $all('#procChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.proc = c.getAttribute('data-proc');
+      LS.set('ch_proc', state.proc);
+      renderDocs();
+    });
+  });
+
+  /* ---------- tab 2: calculator ---------- */
+  function setPressed(containerId, attr, value) {
+    $all('#' + containerId + ' .chip').forEach(function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute(attr) === value ? 'true' : 'false');
+    });
+  }
+
+  function renderCalcControls() {
+    setPressed('genChips', 'data-gen', state.gen);
+    setPressed('careChips', 'data-care', state.care);
+    setPressed('hospChips', 'data-hosp', state.hospital);
+    setPressed('g2Chips', 'data-g2', state.g2type);
+    setPressed('nhiChips', 'data-nhi', state.nhi);
+    setPressed('n5Chips', 'data-n5', state.n5);
+    $('sp3Switch').setAttribute('aria-checked', state.sp3 ? 'true' : 'false');
+    $('hospField').hidden = state.care !== 'outpatient';
+    $('g2Field').hidden = state.gen !== '2';
+    $('sp3Field').hidden = state.gen !== '3';
+    $('nhiField').hidden = !(state.gen === '5' && state.care === 'outpatient');
+    $('n5Field').hidden = state.gen !== '5';
+    $('nhiHint').textContent = state.hospital === 'general'
+      ? '상급·종합병원은 보통 50%인 경우가 많아요. 영수증의 본인부담률을 확인하거나 가까운 값을 골라 주세요.'
+      : '의원·병원은 보통 30%예요. 영수증의 본인부담률을 확인하거나 가까운 값을 골라 주세요.';
+  }
+
+  function compute(s) {
+    var covered = Math.max(0, s.covered || 0);
+    var nc = Math.max(0, s.noncovered || 0);
+    var total = covered + nc;
+    var gen = s.gen, care = s.care, hosp = s.hospital;
+    var minOut = hosp === 'general' ? 20000 : 10000;
+    var notes = [];
+    if (total === 0) {
+      return { total: 0, mode: 'single', payout: 0, deduct: 0, notes: notes };
+    }
+
+    if (gen === '1') {
+      var lo, hi;
+      if (care === 'inpatient') {
+        lo = total * 0.8;
+        hi = total;
+        notes.push({ t: '1세대 입원: 손보(0% 공제 예시) ~ 생보(20% 공제 예시) 범위로 안내해요.' });
+      } else {
+        lo = Math.max(0, total - 10000);
+        hi = Math.max(0, total - 5000);
+        notes.push({ t: '1세대 통원: 외래 5천~1만 원 공제 / 처방 0~8천 원(약관 확인) 기준 범위예요.' });
+      }
+      notes.push({ t: '1세대는 보험사·가입 시기마다 약관이 크게 달라 범위로만 안내해요.' });
+      var pLo = Math.round(lo), pHi = Math.round(hi);
+      return {
+        mode: 'range', total: total, payoutLow: pLo, payoutHigh: pHi,
+        deductLow: total - pHi, deductHigh: total - pLo, notes: notes
+      };
+    }
+
+    var ded = 0;
+    var covPay = null;
+    var ncPay = null;
+
+    if (gen === '2') {
+      if (care === 'inpatient') {
+        ded = s.g2type === 'standard' ? total * 0.20 : covered * 0.10 + nc * 0.20;
+      } else {
+        ded = s.g2type === 'standard'
+          ? Math.max(total * 0.20, minOut)
+          : Math.max(covered * 0.10 + nc * 0.20, minOut);
+      }
+      ded = Math.min(total, ded);
+      notes.push({ t: s.g2type === 'standard' ? '2세대 표준형: 입원·통원 20% 자기부담 기준이에요.' : '2세대 선택형: 급여 10% · 비급여 20% 자기부담 기준이에요.' });
+      if (care === 'outpatient') notes.push({ t: hosp === 'general' ? '통원 최소 공제 2만 원(종합·상급종합) 적용' : '통원 최소 공제 1만 원(병·의원) 적용' });
+      notes.push({ t: '초기 2세대(2009.10~2015.08)는 입원 10%·외래 1만~2만 원/처방 8천 원 정액 공제 등 상품별 차이가 커요. 증권 확인을 권장해요.' });
+    } else if (gen === '3') {
+      if (care === 'outpatient') {
+        if (!s.sp3) {
+          ded = Math.max(covered * 0.10 + nc * 0.20, minOut);
+          notes.push({ t: '3세대 기본형: 급여 10% · 비급여 20% 자기부담 · 통원 최소 공제 ' + (minOut === 20000 ? '2만 원(종합·상급종합)' : '1만 원(병·의원)') });
+          notes.push({ t: hosp === 'general' ? '종합·상급종합 통원 최소 공제는 2만 원이에요.' : '병·의원 통원 최소 공제는 의원 1만·병원 1.5만 원(여기서는 1만 원 기준).' });
+        } else {
+          var cd3 = covered > 0 ? Math.min(covered, Math.max(covered * 0.10, minOut)) : 0;
+          var nd3 = nc > 0 ? Math.min(nc, Math.max(nc * 0.30, 20000)) : 0;
+          ded = cd3 + nd3;
+          notes.push({ t: '3대 비급여 특약 별도 계산 (연간 횟수·금액 한도 별도)', w: true });
+          notes.push({ t: '급여 10%' + (minOut === 20000 ? ' (최소 2만 원)' : ' (최소 1만 원)') + ' · 특약 비급여 30% (최소 2만 원)' });
+        }
+      } else {
+        ded = covered * 0.10 + nc * (s.sp3 ? 0.30 : 0.20);
+        notes.push({ t: s.sp3 ? '3세대 입원: 급여 10% · 3대 비급여 특약 30% 자기부담' : '3세대 입원: 급여 10% · 비급여 20% 자기부담' });
+        if (s.sp3) notes.push({ t: '3대 비급여 특약 별도 계산 (연간 횟수·금액 한도 별도)', w: true });
+      }
+      ded = Math.min(total, ded);
+      notes.push({ t: '3세대는 가입 시기·특약에 따라 차이가 있어요. 약관·증권 확인이 우선해요.' });
+    } else if (gen === '4') {
+      var c4, n4;
+      if (care === 'inpatient') {
+        c4 = covered * 0.20;
+        n4 = nc * 0.30;
+      } else {
+        c4 = covered > 0 ? Math.min(covered, Math.max(covered * 0.20, minOut)) : 0;
+        n4 = nc > 0 ? Math.min(nc, Math.max(nc * 0.30, 30000)) : 0;
+      }
+      var ncPayRaw4 = nc - n4;
+      var cap4 = false;
+      if (care === 'outpatient' && ncPayRaw4 > 200000) { ncPayRaw4 = 200000; cap4 = true; }
+      covPay = covered - c4;
+      ncPay = ncPayRaw4;
+      ded = total - (covPay + ncPay);
+      notes.push({ t: '4세대 기준: 급여 20% · 비급여 30% 자기부담' + (care === 'outpatient' ? (hosp === 'general' ? ' · 통원 최소 공제 2만 원' : ' · 통원 최소 공제 1만 원') : '') });
+      if (care === 'outpatient' && nc > 0) notes.push({ t: '비급여 통원은 최소 3만 원을 공제해요.' });
+      if (cap4) notes.push({ t: '통원 비급여 회당 한도 20만 원 적용', w: true });
+    } else if (gen === '5') {
+      var rate = parseInt(s.nhi, 10) / 100;
+      var c5;
+      if (care === 'inpatient') c5 = covered * 0.20;
+      else c5 = covered > 0 ? Math.min(covered, Math.max(covered * rate, covered * 0.20, minOut)) : 0;
+      var severe = s.n5 === 'severe';
+      var n5;
+      if (severe) n5 = care === 'inpatient' ? nc * 0.30 : (nc > 0 ? Math.min(nc, Math.max(nc * 0.30, 30000)) : 0);
+      else n5 = care === 'inpatient' ? nc * 0.50 : (nc > 0 ? Math.min(nc, Math.max(nc * 0.50, 50000)) : 0);
+      var ncPayRaw5 = nc - n5;
+      var cap5 = false;
+      if (care === 'outpatient' && ncPayRaw5 > 200000) { ncPayRaw5 = 200000; cap5 = true; }
+      covPay = covered - c5;
+      ncPay = ncPayRaw5;
+      ded = total - (covPay + ncPay);
+      if (care === 'outpatient') {
+        notes.push({ t: '급여 통원: 건강보험 본인부담률 ' + Math.round(rate * 100) + '% 기준(최소 20%) · 통원 최소 공제 ' + (minOut === 20000 ? '2만 원' : '1만 원') });
+      } else {
+        notes.push({ t: '급여 입원: 20% 자기부담 기준이에요.' });
+      }
+      if (severe) {
+        notes.push({ t: care === 'inpatient' ? '중증 비급여(특약1) 입원: 30% 자기부담 · 상급·종합병원 입원 시 연 자기부담 상한 500만 원' : '중증 비급여(특약1) 통원: Max(30%, 3만 원) 공제' });
+      } else {
+        notes.push({ t: care === 'inpatient' ? '비중증 비급여(특약2) 입원: 50% 자기부담 · 병·의원 입원 회당 300만 원 한도, 연 1천만 원 한도' : '비중증 비급여(특약2) 통원: Max(50%, 5만 원) 공제' });
+      }
+      if (cap5) notes.push({ t: '통원 비급여 회당 한도 20만 원 적용', w: true });
+      if (!severe) notes.push({ t: '미등재 신의료기술·근골격계 물리치료·체외충격파·비급여 주사제 등은 보장 제외될 수 있음', w: true });
+    }
+
+    var payout = Math.max(0, Math.round(total - ded));
+    if (payout === 0) notes.push({ t: '공제금액보다 적어 예상 환급액이 0원이에요.' });
+    return { mode: 'single', total: total, payout: payout, deduct: total - payout, covPay: covPay, ncPay: ncPay, notes: notes };
+  }
+
+  function updateCalc() {
+    var r = compute(state);
+    var empty = r.total === 0;
+    $('sumEmpty').hidden = !empty;
+    $('sumResult').hidden = empty;
+    if (empty) return;
+
+    if (r.mode === 'range') {
+      $('payoutBox').hidden = true;
+      $('payoutRange').hidden = false;
+      $('rangeLow').textContent = won(r.payoutLow);
+      $('rangeHigh').textContent = won(r.payoutHigh);
+      var mid = (r.payoutLow + r.payoutHigh) / 2;
+      $('barPay').style.width = Math.max(0, Math.min(100, mid / r.total * 100)).toFixed(1) + '%';
+      $('valTotal').textContent = won(r.total);
+      $('valDeduct').textContent = rangeWon(r.deductLow, r.deductHigh);
+    } else {
+      $('payoutBox').hidden = false;
+      $('payoutRange').hidden = true;
+      $('payoutMain').textContent = fmt(r.payout);
+      $('barPay').style.width = Math.max(0, Math.min(100, r.payout / r.total * 100)).toFixed(1) + '%';
+      $('valTotal').textContent = won(r.total);
+      $('valDeduct').textContent = won(r.deduct);
+    }
+
+    var bd = $('breakdown');
+    if (r.mode === 'single' && r.covPay !== null && state.covered > 0 && state.noncovered > 0) {
+      bd.hidden = false;
+      bd.textContent = '급여 환급 ' + won(r.covPay) + ' · 비급여 환급 ' + won(r.ncPay);
+    } else {
+      bd.hidden = true;
+      bd.textContent = '';
+    }
+
+    var ul = $('calcNotes');
+    ul.innerHTML = '';
+    r.notes.forEach(function (n) {
+      var li = document.createElement('li');
+      if (n.w) li.className = 'warn';
+      li.textContent = n.t;
+      ul.appendChild(li);
+    });
+  }
+
+  $all('#genChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.gen = c.getAttribute('data-gen');
+      LS.set('ch_gen', state.gen);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $all('#careChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.care = c.getAttribute('data-care');
+      LS.set('ch_care', state.care);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $all('#hospChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.hospital = c.getAttribute('data-hosp');
+      LS.set('ch_hosp', state.hospital);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $all('#g2Chips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.g2type = c.getAttribute('data-g2');
+      LS.set('ch_g2type', state.g2type);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $all('#nhiChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.nhi = c.getAttribute('data-nhi');
+      LS.set('ch_nhi', state.nhi);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $all('#n5Chips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.n5 = c.getAttribute('data-n5');
+      LS.set('ch_n5', state.n5);
+      renderCalcControls();
+      updateCalc();
+    });
+  });
+  $('sp3Switch').addEventListener('click', function () {
+    state.sp3 = !state.sp3;
+    LS.set('ch_sp3', state.sp3 ? '1' : '0');
+    $('sp3Switch').setAttribute('aria-checked', state.sp3 ? 'true' : 'false');
+    updateCalc();
+  });
+
+  var amtInputs = { covered: $('inpCovered'), noncovered: $('inpNoncovered') };
+  Object.keys(amtInputs).forEach(function (which) {
+    var el = amtInputs[which];
+    el.addEventListener('input', function () {
+      var digits = el.value.replace(/[^0-9]/g, '').slice(0, 9);
+      var num = digits ? parseInt(digits, 10) : 0;
+      state[which] = num;
+      var formatted = digits ? fmt(num) : '';
+      if (el.value !== formatted) el.value = formatted;
+      updateCalc();
+    });
+  });
+  $all('.quick').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var which = b.getAttribute('data-amount');
+      var el = amtInputs[which];
+      if (b.hasAttribute('data-clear')) {
+        state[which] = 0;
+        el.value = '';
+      } else {
+        var add = parseInt(b.getAttribute('data-add'), 10) || 0;
+        state[which] = Math.min(999999999, (state[which] || 0) + add);
+        el.value = fmt(state[which]);
+      }
+      updateCalc();
+    });
+  });
+  $('goContact').addEventListener('click', function () { selectTab('contact'); });
+
+  /* ---------- tab 3: insurers ---------- */
+  var insurerEls = [];
+  function renderInsurers() {
+    var list = $('insList');
+    list.innerHTML = '';
+    INSURERS.forEach(function (ins) {
+      var card = document.createElement('article');
+      card.className = 'card insurer';
+      card.setAttribute('data-type', ins.type);
+      card.setAttribute('data-name', ins.name);
+
+      var top = document.createElement('div');
+      top.className = 'ins-top';
+      var h = document.createElement('h3');
+      h.className = 'ins-name';
+      h.textContent = ins.name;
+      var ty = document.createElement('span');
+      ty.className = 'ins-type';
+      ty.textContent = ins.type === 'life' ? '생명' : '손해';
+      top.appendChild(h);
+      top.appendChild(ty);
+
+      var l1 = document.createElement('div');
+      l1.className = 'ins-line';
+      var lab1 = document.createElement('span');
+      lab1.className = 'ins-label';
+      lab1.textContent = '고객센터';
+      var num1 = document.createElement('span');
+      num1.className = 'ins-num';
+      num1.textContent = ins.tel;
+      var a = document.createElement('a');
+      a.className = 'act-btn';
+      a.href = 'tel:' + ins.tel.replace(/[^0-9]/g, '');
+      a.setAttribute('aria-label', ins.name + ' 고객센터 ' + ins.tel + ' 전화');
+      a.textContent = '전화';
+      l1.appendChild(lab1);
+      l1.appendChild(num1);
+      l1.appendChild(a);
+
+      var l2 = document.createElement('div');
+      l2.className = 'ins-line';
+      var lab2 = document.createElement('span');
+      lab2.className = 'ins-label';
+      lab2.textContent = '청구 팩스';
+      l2.appendChild(lab2);
+      if (ins.fax) {
+        var num2 = document.createElement('span');
+        num2.className = 'ins-num';
+        num2.textContent = ins.fax;
+        var cp = document.createElement('button');
+        cp.type = 'button';
+        cp.className = 'act-btn';
+        cp.setAttribute('data-copy', ins.fax);
+        cp.setAttribute('data-name', ins.name);
+        cp.setAttribute('aria-label', ins.name + ' 청구 팩스 ' + ins.fax + ' 복사');
+        cp.textContent = '팩스 복사';
+        l2.appendChild(num2);
+        l2.appendChild(cp);
+      } else {
+        var req = document.createElement('span');
+        req.className = 'ins-num muted';
+        req.textContent = '고객센터 요청';
+        l2.appendChild(req);
+      }
+
+      card.appendChild(top);
+      card.appendChild(l1);
+      card.appendChild(l2);
+
+      if (ins.route) {
+        var l3 = document.createElement('div');
+        l3.className = 'ins-line route';
+        var lab3 = document.createElement('span');
+        lab3.className = 'ins-label';
+        lab3.textContent = '청구 경로';
+        var rt = document.createElement('span');
+        rt.className = 'ins-route';
+        rt.textContent = ins.route;
+        l3.appendChild(lab3);
+        l3.appendChild(rt);
+        card.appendChild(l3);
+      }
+
+      list.appendChild(card);
+      insurerEls.push({ el: card, name: ins.name, type: ins.type });
+    });
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function selectNumberText(btn) {
+    try {
+      var line = btn.parentElement;
+      var numEl = line ? line.querySelector('.ins-num') : null;
+      if (!numEl || !window.getSelection || !document.createRange) return false;
+      var range = document.createRange();
+      range.selectNodeContents(numEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  $('insList').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button[data-copy]') : null;
+    if (!btn) return;
+    var text = btn.getAttribute('data-copy');
+    var name = btn.getAttribute('data-name') || '';
+    copyText(text).then(function (ok) {
+      if (btn._timer) clearTimeout(btn._timer);
+      if (ok) {
+        btn.textContent = '복사됨';
+        btn.classList.add('copied');
+        btn.classList.remove('long');
+        $('copyStatus').textContent = name + ' 청구 팩스 ' + text + ' 복사됨';
+        btn._timer = setTimeout(function () {
+          btn.textContent = '팩스 복사';
+          btn.classList.remove('copied');
+          btn._timer = null;
+        }, 1800);
+      } else {
+        /* no clipboard here: select the fax number so it can be long-pressed and copied by hand */
+        var selected = selectNumberText(btn);
+        btn.textContent = selected ? '길게 눌러 복사' : '복사 실패';
+        btn.classList.remove('copied');
+        if (selected) btn.classList.add('long');
+        $('copyStatus').textContent = '팩스 번호 ' + text + '를 길게 눌러 복사해 주세요';
+        btn._timer = setTimeout(function () {
+          btn.textContent = '팩스 복사';
+          btn.classList.remove('long');
+          btn._timer = null;
+        }, 2600);
+      }
+    });
+  });
+
+  function applyInsurerFilter() {
+    var raw = $('insSearch').value.trim();
+    var q = raw.toLowerCase().replace(/\s+/g, '');
+    var shown = 0;
+    insurerEls.forEach(function (it) {
+      var okType = state.filter === 'all' || it.type === state.filter;
+      var okQ = !q || it.name.toLowerCase().replace(/\s+/g, '').indexOf(q) !== -1;
+      var show = okType && okQ;
+      it.el.hidden = !show;
+      if (show) shown++;
+    });
+    var st = $('searchStatus');
+    if (q) {
+      st.hidden = false;
+      st.textContent = "'" + raw + "' 검색 결과 " + shown + "곳";
+    } else {
+      st.hidden = true;
+      st.textContent = '';
+    }
+    $('emptyResult').hidden = shown !== 0;
+  }
+  var filterChips = $all('#filterChips .chip');
+  filterChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      state.filter = c.getAttribute('data-filter');
+      filterChips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      applyInsurerFilter();
+    });
+  });
+  $('insSearch').addEventListener('input', applyInsurerFilter);
+
+  /* ---------- init (no storage writes here) ---------- */
+  renderDocs();
+  renderCalcControls();
+  updateCalc();
+  renderInsurers();
+  applyInsurerFilter();
+  selectTab('docs');
+})();
+</script>
+</body>
+</html>
