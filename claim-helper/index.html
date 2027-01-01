@@ -331,11 +331,19 @@
   .act-btn.copied { background: var(--key); color: var(--on-key); }
   .act-btn.long { white-space: normal; font-size: 12.5px; line-height: 1.2; padding: 4px 12px; max-width: 86px; text-align: center; }
   .act-btn:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .ins-line.app { align-items: flex-start; min-height: 0; padding: 6px 0 2px; }
+  .ins-line.app .ins-label { padding-top: 2px; }
+  .ins-app { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ins-app-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+  .ins-app-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .ins-app-note { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.35; }
+  .ins-app-links { display: flex; gap: 6px; }
+  .ins-app-links .act-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 13px; }
 
   .help-card { padding: 14px 16px; }
   .help-text { margin: 0; font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.7; }
   .help-tel {
-    display: inline-block; padding: 5px 9px; margin: -5px -4px;
+    display: inline-block; padding: 5px 9px; margin: 0 3px;
     border-radius: 999px;
     background: var(--fill); color: var(--text);
     font-weight: 800; text-decoration: none; white-space: nowrap;
@@ -685,20 +693,20 @@
 
   /* ---------- data: insurers ---------- */
   var INSURERS = [
-    { type: 'life', name: '삼성생명', tel: '1588-3114', fax: '1577-4118', route: '모니모 · 실손24 · 홈페이지' },
-    { type: 'life', name: 'NH농협생명', tel: '1544-4000', fax: '02-6971-6040' },
-    { type: 'life', name: '신한라이프', tel: '1588-5580', fax: null },
-    { type: 'life', name: '미래에셋생명', tel: '1588-0220', fax: null },
-    { type: 'nonlife', name: '삼성화재', tel: '1588-5114', fax: '0505-162-0872' },
-    { type: 'nonlife', name: '현대해상', tel: '1588-5656', fax: '0507-774-6060' },
-    { type: 'nonlife', name: 'KB손해보험', tel: '1544-0114', fax: '0505-136-6500' },
-    { type: 'nonlife', name: 'DB손해보험', tel: '1588-0100', fax: '0505-181-4862' },
-    { type: 'nonlife', name: '메리츠화재', tel: '1566-7711', fax: '0505-021-3400' },
-    { type: 'nonlife', name: '한화손해보험', tel: '1566-8000', fax: '0502-779-1004' },
-    { type: 'nonlife', name: '롯데손해보험', tel: '1588-3344', fax: '0507-333-9999' },
-    { type: 'nonlife', name: '흥국화재', tel: '1688-1688', fax: '0504-800-0700' },
-    { type: 'nonlife', name: 'NH농협손해보험', tel: '1644-9000', fax: '0505-060-7000' },
-    { type: 'nonlife', name: '하나손해보험', tel: '1566-3000', fax: '0504-3764-0765' }
+    { type: 'life', name: '삼성생명', tel: '1588-3114', fax: '1577-4118', route: '모니모 · 실손24 · 홈페이지', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성금융 통합앱' },
+    { type: 'life', name: 'NH농협생명', tel: '1544-4000', fax: '02-6971-6040', appName: 'NH농협생명', android: 'https://play.google.com/store/apps/details?id=com.nhlife.customer.mobile', ios: 'https://apps.apple.com/kr/app/id731207448' },
+    { type: 'life', name: '신한라이프', tel: '1588-5580', fax: null, appName: '신한 SOL라이프', android: 'https://play.google.com/store/apps/details?id=com.AFSSHLife', ios: 'https://apps.apple.com/kr/app/id431560955' },
+    { type: 'life', name: '미래에셋생명', tel: '1588-0220', fax: null, appName: 'M-LIFE', android: 'https://play.google.com/store/apps/details?id=com.mMiraeAssetLife', ios: 'https://apps.apple.com/kr/app/id689949261' },
+    { type: 'nonlife', name: '삼성화재', tel: '1588-5114', fax: '0505-162-0872', appName: '모니모', android: 'https://play.google.com/store/apps/details?id=net.ib.android.smcard', ios: 'https://apps.apple.com/kr/app/id379577046', appNote: '삼성화재 앱 통합' },
+    { type: 'nonlife', name: '현대해상', tel: '1588-5656', fax: '0507-774-6060', appName: '현대해상', android: 'https://play.google.com/store/apps/details?id=m.hi.co.kr', ios: 'https://apps.apple.com/kr/app/id1614585856' },
+    { type: 'nonlife', name: 'KB손해보험', tel: '1544-0114', fax: '0505-136-6500', appName: 'KB손해보험', android: 'https://play.google.com/store/apps/details?id=com.kbins.kbinsure', ios: 'https://apps.apple.com/kr/app/id1445130863' },
+    { type: 'nonlife', name: 'DB손해보험', tel: '1588-0100', fax: '0505-181-4862', appName: 'DB손해보험', android: 'https://play.google.com/store/apps/details?id=com.idongbusmart', ios: 'https://apps.apple.com/kr/app/id430297602' },
+    { type: 'nonlife', name: '메리츠화재', tel: '1566-7711', fax: '0505-021-3400', appName: '메리츠화재', android: 'https://play.google.com/store/apps/details?id=com.kr.meritzfire', ios: 'https://apps.apple.com/kr/app/id886095123' },
+    { type: 'nonlife', name: '한화손해보험', tel: '1566-8000', fax: '0502-779-1004', appName: '한화손보', android: 'https://play.google.com/store/apps/details?id=com.hanwha.hima', ios: 'https://apps.apple.com/kr/app/id959889713' },
+    { type: 'nonlife', name: '롯데손해보험', tel: '1588-3344', fax: '0507-333-9999', appName: '앨리스 (ALICE)', android: 'https://play.google.com/store/apps/details?id=com.let.pluto', ios: 'https://apps.apple.com/kr/app/id1637580745' },
+    { type: 'nonlife', name: '흥국화재', tel: '1688-1688', fax: '0504-800-0700', appName: '흥국화재', android: 'https://play.google.com/store/apps/details?id=kr.co.hkfire.cyber', ios: 'https://apps.apple.com/kr/app/id1039745756' },
+    { type: 'nonlife', name: 'NH농협손해보험', tel: '1644-9000', fax: '0505-060-7000', appName: 'NH농협손해보험', android: 'https://play.google.com/store/apps/details?id=ni.mh.android.launcher', ios: 'https://apps.apple.com/kr/app/id833430023' },
+    { type: 'nonlife', name: '하나손해보험', tel: '1566-3000', fax: '0504-3764-0765', appName: '원큐손보', android: 'https://play.google.com/store/apps/details?id=educar.hybrid.android', ios: 'https://apps.apple.com/kr/app/id610264615' }
   ];
 
   /* ---------- state ---------- */
@@ -1168,6 +1176,47 @@
       card.appendChild(top);
       card.appendChild(l1);
       card.appendChild(l2);
+
+      var la = document.createElement('div');
+      la.className = 'ins-line app';
+      var laba = document.createElement('span');
+      laba.className = 'ins-label';
+      laba.textContent = '공식 앱';
+      var appBox = document.createElement('div');
+      appBox.className = 'ins-app';
+      var appHead = document.createElement('div');
+      appHead.className = 'ins-app-head';
+      var appNm = document.createElement('span');
+      appNm.className = 'ins-app-name';
+      appNm.textContent = ins.appName;
+      appHead.appendChild(appNm);
+      if (ins.appNote) {
+        var appNote = document.createElement('span');
+        appNote.className = 'ins-app-note';
+        appNote.textContent = ins.appNote;
+        appHead.appendChild(appNote);
+      }
+      appBox.appendChild(appHead);
+      var appLinks = document.createElement('div');
+      appLinks.className = 'ins-app-links';
+      [
+        { key: 'android', label: '안드로이드', store: 'Google Play' },
+        { key: 'ios', label: '아이폰', store: 'App Store' }
+      ].forEach(function (store) {
+        var link = document.createElement('a');
+        link.className = 'act-btn app-link';
+        link.href = ins[store.key];
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.setAttribute('data-store', store.key);
+        link.setAttribute('aria-label', ins.name + ' ' + ins.appName + ' ' + store.label + ' 앱 (' + store.store + ')');
+        link.textContent = store.label;
+        appLinks.appendChild(link);
+      });
+      appBox.appendChild(appLinks);
+      la.appendChild(laba);
+      la.appendChild(appBox);
+      card.appendChild(la);
 
       if (ins.route) {
         var l3 = document.createElement('div');
