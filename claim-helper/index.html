@@ -762,6 +762,56 @@
   @media (min-width: 860px) {
     .dict-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   }
+
+  /* ---- 진료 기록 (3년 내 무료 조회 안내) ---- */
+  .rec-bridge {
+    appearance: none; -webkit-appearance: none;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px;
+    width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px;
+    background: var(--v4-soft); border: 1px solid var(--v4-hair); color: var(--text);
+    font-family: inherit; font-size: 13px; line-height: 1.45; text-align: left; cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .rec-bridge:active { transform: scale(.985); }
+  .rec-bridge:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .rec-bridge-q { font-weight: 600; min-width: 0; }
+  .rec-bridge-go { font-weight: 800; color: var(--v4-acc); white-space: nowrap; }
+
+  .rec-intro { padding: 16px; }
+  .rec-intro-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0; line-height: 1.35; }
+  .rec-intro-text { margin: 6px 0 0; font-size: 13.5px; color: var(--quiet); line-height: 1.55; }
+
+  .rec-card { padding: 16px; }
+  .rec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .rec-name { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0; line-height: 1.35; }
+  .rec-no { margin-right: 5px; color: var(--v4-acc); font-weight: 800; }
+  .rec-org { margin-left: 1px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .rec-pill {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px;
+    background: var(--v4-soft); color: var(--v4-acc);
+    font-size: 11.5px; font-weight: 800; line-height: 1.3; white-space: nowrap;
+  }
+  .rec-desc { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; }
+  .rec-desc strong { font-weight: 800; }
+  .rec-paths { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--v4-soft); display: grid; gap: 8px; }
+  .rec-path { margin: 0; min-width: 0; }
+  .rec-path dt { font-size: 11.5px; font-weight: 800; color: var(--v4-acc); line-height: 1.35; }
+  .rec-path dd { margin: 1px 0 0; font-size: 12.5px; font-weight: 600; line-height: 1.55; }
+  .rec-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .rec-link { min-height: 44px; padding: 8px 8px; border-radius: 12px; font-size: 13.5px; }
+  .rec-link.wide { grid-column: 1 / -1; }
+
+  .rec-caution { padding: 14px 16px; background: var(--v4-warn-bg); border-color: var(--v4-warn-line); }
+  .rec-caution-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: 0; color: var(--v4-warn-ink); line-height: 1.4; }
+  .rec-caution-list { margin: 8px 0 0; padding-left: 16px; display: grid; gap: 6px; font-size: 13px; line-height: 1.55; }
+  .rec-caution-list li::marker { color: var(--v4-warn-ink); }
+  .rec-caution-list strong { font-weight: 800; }
+
+  .rec-cta { padding: 16px; border-color: var(--v4-hair); }
+  .rec-cta-title { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: 0; line-height: 1.4; }
+  .rec-cta-text { margin: 6px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .rec-cta-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .rec-cta-actions .btn { white-space: normal; }
 </style>
 </head>
 <body>
@@ -787,9 +837,10 @@
     <!-- ============ TAB 1: 서류 체크 ============ -->
     <section id="panel-docs" class="panel" role="tabpanel" aria-labelledby="tab-docs">
       <div class="stack">
-        <div class="subseg" id="docsSeg" role="group" aria-label="서류 탭 내용 전환">
+        <div class="subseg subseg3" id="docsSeg" role="group" aria-label="서류 탭 내용 전환">
           <button type="button" class="subseg-btn" data-view="check" aria-pressed="true">서류 체크</button>
           <button type="button" class="subseg-btn" data-view="miss" aria-pressed="false">놓친 보험금 10</button>
+          <button type="button" class="subseg-btn" data-view="records" aria-pressed="false">진료 기록</button>
         </div>
         <div class="stack" id="docsCheckView">
         <div class="field">
@@ -836,6 +887,11 @@
         <div class="stack" id="missView" hidden>
           <p class="sub-lead">최근 3년 사이 진료 중 놓치기 쉬운 항목 10가지를 골라 봤어요. 해당하는 항목만 눌러 보세요. 고른 내용은 저장되지 않아요.</p>
 
+          <button type="button" class="rec-bridge" id="goRecordsFromMiss">
+            <span class="rec-bridge-q">지난 3년 병원 이력이 기억 안 나시나요?</span>
+            <span class="rec-bridge-go">무료 조회 방법 보기 →</span>
+          </button>
+
           <div class="card miss-card">
             <div class="check-head">
               <h3 id="missTitle">놓친 보험금 셀프 체크</h3>
@@ -857,6 +913,77 @@
             </div>
             <p class="miss-note">가입 약관과 지급 이력에 따라 확인 결과가 달라질 수 있어요. 진단·처방·지급 여부를 단정하지 않아요.</p>
           </div>
+        </div>
+
+        <!-- v6: 진료 기록 (3년 내 무료 조회 안내 · 저장 없음) -->
+        <div class="stack" id="recordsView" hidden>
+          <section class="card rec-intro" aria-labelledby="recTitle">
+            <h2 class="rec-intro-title" id="recTitle">3년 내 내 진료 기록, 무료로 보는 법</h2>
+            <p class="rec-intro-text">3년 소멸시효 안에 놓친 보험금이 있는지 확인하려면 공식 무료 앱에서 본인인증만 하시면 돼요. 이 도우미는 본인인증·진료 기록을 받지 않고 저장하지 않습니다.</p>
+          </section>
+
+          <article class="card rec-card" aria-labelledby="rec1Title">
+            <div class="rec-head">
+              <h3 class="rec-name" id="rec1Title"><span class="rec-no">1</span>건강보험25시 <span class="rec-org">국민건강보험공단</span></h3>
+              <span class="rec-pill">최대 10년 · PDF 발급</span>
+            </div>
+            <p class="rec-desc">2026년 5월 개시 · 지사 방문 없이 진료일·요양기관명·상병정보 등 12개 항목을 <strong>1년 단위로 조회</strong>하고 PDF로 내려받아요. (500건이 넘으면 기간을 나눠 조회)</p>
+            <dl class="rec-paths">
+              <div class="rec-path"><dt>앱 경로</dt><dd>전체메뉴 → 건강보험 → 진료내용(요양급여) → 요양급여내역 조회</dd></div>
+              <div class="rec-path"><dt>웹 경로</dt><dd>nhis.or.kr → 민원서비스 → 서비스찾기 → 건강보험 요양급여내역 조회</dd></div>
+            </dl>
+            <div class="rec-links">
+              <a class="btn primary rec-link" href="https://play.google.com/store/apps/details?hl=ko&amp;id=kr.or.nhic" target="_blank" rel="noopener noreferrer">안드로이드 앱</a>
+              <a class="btn secondary rec-link" href="https://apps.apple.com/kr/app/id375279377" target="_blank" rel="noopener noreferrer">아이폰 앱</a>
+              <a class="btn secondary rec-link wide" href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer">공식 웹에서 요양급여내역 조회</a>
+            </div>
+          </article>
+
+          <article class="card rec-card" aria-labelledby="rec2Title">
+            <div class="rec-head">
+              <h3 class="rec-name" id="rec2Title"><span class="rec-no">2</span>건강e음 <span class="rec-org">건강보험심사평가원</span></h3>
+              <span class="rec-pill">최대 5년 · 세부 항목·처방</span>
+            </div>
+            <p class="rec-desc"><strong>내 진료정보 열람</strong>에서 건강보험·의료급여·보훈·자동차보험 진료내역과 <strong>세부 진료항목·처방약·본인부담금</strong>을 볼 수 있어요. (병원이 심사평가원에 청구하고 심사가 끝나기까지 약 1~3개월 시차가 있어요)</p>
+            <dl class="rec-paths">
+              <div class="rec-path"><dt>웹 경로</dt><dd>hira.or.kr → 조회·신청 → 내 진료정보 열람</dd></div>
+            </dl>
+            <div class="rec-links">
+              <a class="btn primary rec-link" href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.yagins.hiraportal" target="_blank" rel="noopener noreferrer">안드로이드 앱</a>
+              <a class="btn secondary rec-link" href="https://apps.apple.com/kr/app/id492606369" target="_blank" rel="noopener noreferrer">아이폰 앱</a>
+              <a class="btn secondary rec-link wide" href="https://www.hira.or.kr/dummy.do?pgmid=HIRAA030009200000" target="_blank" rel="noopener noreferrer">공식 웹에서 내 진료정보 열람</a>
+            </div>
+          </article>
+
+          <article class="card rec-card" aria-labelledby="rec3Title">
+            <div class="rec-head">
+              <h3 class="rec-name" id="rec3Title"><span class="rec-no">3</span>나의건강기록 <span class="rec-org">보건복지부</span></h3>
+              <span class="rec-pill">최대 5년 · 통합 관리</span>
+            </div>
+            <p class="rec-desc">진료이력 <strong>최대 5년</strong>(상병명은 <strong>'민감정보 보이기'</strong>를 켜면 표시) · 투약정보 1년 · 건강검진 <strong>10년</strong> · 파일 다운로드/공유 · <strong>건강보험25시</strong> 요양급여내역 조회로 바로 연결돼요.</p>
+            <div class="rec-links">
+              <a class="btn primary rec-link" href="https://play.google.com/store/apps/details?hl=ko&amp;id=or.kr.khis.phr" target="_blank" rel="noopener noreferrer">안드로이드 앱</a>
+              <a class="btn secondary rec-link" href="https://apps.apple.com/kr/app/%EB%82%98%EC%9D%98%EA%B1%B4%EA%B0%95%EA%B8%B0%EB%A1%9D/id1580017428" target="_blank" rel="noopener noreferrer">아이폰 앱</a>
+            </div>
+          </article>
+
+          <section class="card rec-caution" aria-labelledby="recCautionTitle">
+            <h3 class="rec-caution-title" id="recCautionTitle">꼭 알아두실 점</h3>
+            <ul class="rec-caution-list">
+              <li>세 곳 모두 <strong>건강보험이 안 된 비급여·미청구 진료는 빠질 수 있어요.</strong> 비급여 방문 이력은 <strong>국세청 홈택스 연말정산 의료비</strong>·카드 내역을 참고해 주세요.</li>
+              <li>조회 내역은 본인 확인 참고용이며, <strong>보험금 청구 제출용 공식 서류</strong>는 해당 병원에서 <strong>영수증·진료비 세부산정내역서·진단서</strong>를 따로 발급받으셔야 해요.</li>
+              <li>본인인증은 반드시 <strong>본인 휴대폰에서 직접</strong> 진행해 주세요.</li>
+            </ul>
+          </section>
+
+          <section class="card rec-cta" aria-labelledby="recCtaTitle">
+            <h3 class="rec-cta-title" id="recCtaTitle">찾은 진료 내역 중 청구 가능한지 헷갈리신다면?</h3>
+            <p class="rec-cta-text">가입 약관과 지급 이력에 따라 달라요. 진료 기록을 보시고 궁금한 점은 편하게 물어보세요.</p>
+            <div class="rec-cta-actions">
+              <a class="btn primary" href="tel:01083454487">전화로 무료 확인 · 010-8345-4487</a>
+              <a class="btn secondary" id="recSms" href="sms:01083454487">문자로 문의하기</a>
+            </div>
+          </section>
         </div>
       </div>
     </section>
@@ -3013,15 +3140,17 @@
     });
   }
 
-  /* ================= 서류 탭: 서류 체크 ↔ 놓친 보험금 10 ================= */
+  /* ================= 서류 탭: 서류 체크 ↔ 놓친 보험금 10 ↔ 진료 기록 ================= */
   function setDocsView(view) {
-    var isMiss = view === 'miss';
+    var v = (view === 'miss' || view === 'records') ? view : 'check';
     $all('#docsSeg .subseg-btn').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-view') === (isMiss ? 'miss' : 'check') ? 'true' : 'false');
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false');
     });
-    $('docsCheckView').hidden = isMiss;
-    $('missView').hidden = !isMiss;
+    $('docsCheckView').hidden = v !== 'check';
+    $('missView').hidden = v !== 'miss';
+    $('recordsView').hidden = v !== 'records';
   }
+  $('goRecordsFromMiss').addEventListener('click', function () { setDocsView('records'); });
 
   var MISS_TEL = 'tel:01083454487';
   var MISS_SMS = 'sms:01083454487';
@@ -3525,6 +3654,7 @@
   });
   $('dictSearch').addEventListener('input', renderDict);
   $('dictSms').href = 'sms:01083454487?body=' + encodeURIComponent('안녕하세요 지점장님, 영수증 항목이 궁금해서 문의드려요.');
+  $('recSms').href = 'sms:01083454487?body=' + encodeURIComponent('안녕하세요 지점장님, 3년 내 진료 기록 확인하다가 보험금 청구 가능한지 문의드립니다.');
 
   /* ---------- v4 초기화 (저장 쓰기 없음) ---------- */
   bindSubSeg('docsSeg', setDocsView);
